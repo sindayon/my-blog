@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>維持費ほぼ0円！Azure Functions × Geminiで日本株の自動スクリーニング基盤を作った話 | FreeCloudNote</title>
+  <meta name="description" content="J-Quants API、EDINET、Gemini API、Azure Functionsを組み合わせて、毎週自動で割安・財務健全な日本株を抽出しGmail通知する仕組みの全体像を紹介。">
+  <link rel="canonical" href="https://freecloudnote.com/posts/stock-screening-overview.html">
+  <meta property="og:title" content="Azure Functions × Geminiで日本株の自動スクリーニング基盤を作った話">
+  <meta property="og:description" content="維持費ほぼ0円で毎週日本株を定量×一次情報AI分析する自動化システムの全体構成">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://freecloudnote.com/posts/stock-screening-overview.html">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a class="site-title" href="/">Free<span>Cloud</span>Note</a>
+      <nav>
+        <a href="/">記事一覧</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-wrap">
+      <a class="back-link" href="/">← 記事一覧に戻る</a>
+      <div class="post-meta">
+        <time datetime="2026-12-03">2026-12-03</time>
+        <span class="tag">投資・AI自動化</span>
+      </div>
+      <h1>維持費ほぼ0円！Azure Functions × Geminiで日本株の自動スクリーニング基盤を作った話</h1>
+
+      <div class="article-body">
+        <p>日本の上場企業約4,000社の中から、割安かつ財務が健全な銘柄を人間の目だけで探し続けるのは限界があります。そこで、<strong>Azure Functions（サーバーレス）</strong>と <strong>Gemini API</strong> を組み合わせて、パソコンの電源を切ったまま毎週自動でスクリーニングしてくれる基盤を作りました。</p>
+
+        <h2>使用した無料API・クラウド構成</h2>
+        <ul>
+          <li><strong>実行基盤：</strong>Azure Functions（Python）＋ Azure Blob Storage（結果CSV・キャッシュ保存）</li>
+          <li><strong>定量データ：</strong>J-Quants API（財務指標・株価・売買代金）</li>
+          <li><strong>一次情報：</strong>金融庁 EDINET API（有価証券報告書・半期報告書の本文テキスト）</li>
+          <li><strong>定性評価：</strong>Google Gemini API（競争優位性・カタリスト・バリュートラップリスクを5段階採点）</li>
+          <li><strong>通知先：</strong>Gmail（Python標準ライブラリで毎週自動レポート送信）</li>
+        </ul>
+
+        <h2>工夫したポイント</h2>
+        <p>単なる低PBR・低PER抽出だと「業績がじり貧の万年割安株（バリュートラップ）」が多く混ざってしまいます。そこで、定量段階では自己資本比率・営業キャッシュフロー・ネットキャッシュ比率・流動性（時価総額や売買代金）まで厳格に絞り込みました。</p>
+        <p>さらに、通過した銘柄だけEDINETから実際の有価証券報告書を取得してGeminiに読ませることで、数字だけでは見えない事業の強みや株主還元の姿勢までレポート化しています。</p>
+
+        <h2>クラウド移行して良かったこと</h2>
+        <p>無料枠のAPIは夜間に混雑（503エラー）しやすいですが、Azure Functionsのタイマー実行で<strong>毎週土曜日の早朝</strong>に自動実行するようにしたことで、安定してレポートがGmailに届くようになりました。</p>
+        <p>今後は、各APIの連携でハマったポイントや具体的な構築ノウハウも少しずつ記事にまとめていく予定です。</p>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    &copy; 2026 FreeCloudNote — Hosted on Azure Static Web Apps (Free)
+  </footer>
+
+</body>
+</html>
