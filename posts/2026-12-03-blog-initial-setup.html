@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自作ブログを公開したあとにやった「初期設定3点セット」【独自ドメイン・検索登録・問い合わせ】 | FreeCloudNote</title>
+  <meta name="description" content="Azure Static Web AppsとGitHubで0円ブログを作ったあとにやった、独自ドメイン設定・お問い合わせ設置・Google Search Console登録の3つをゆるっとまとめました。">
+  <link rel="canonical" href="https://freecloudnote.com/posts/2026-12-03-blog-initial-setup.html">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .tip-box {
+      background: #f0f9ff;
+      border-left: 4px solid #2563eb;
+      padding: 14px 16px;
+      border-radius: 6px;
+      margin: 18px 0;
+      font-size: 0.95rem;
+    }
+    .article-body p {
+      margin-bottom: 18px;
+    }
+    .article-body li {
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a class="site-title" href="/">Free<span>Cloud</span>Note</a>
+      <nav>
+        <a href="/">記事一覧</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-wrap">
+      <a class="back-link" href="/">← 記事一覧に戻る</a>
+      <div class="post-meta">
+        <span>2026-12-03</span>
+        <span class="tag">ブログ構築・運営</span>
+      </div>
+      <h1>自作ブログを公開したあとにやった「初期設定3点セット」【独自ドメイン・検索登録・問い合わせ】</h1>
+
+      <div class="article-body">
+        <p>Azure Static Web Apps と GitHub を使えば、HTMLファイルを置くだけですぐに自分のブログを公開できます。ただ、最初は <code>*.azurestaticapps.net</code> という仮っぽいURLのままなので、もう少し「ちゃんとしたブログ感」を出したくなります。</p>
+
+        <p>そこで今回は、このブログを公開した直後に<strong>「まずこれだけ整えておこう！」とやった3つの初期設定</strong>と、作業中にちょっとハマったポイントをゆるっとまとめました。</p>
+
+        <h2>1. Cloudflare × Azure で独自ドメインを紐づける</h2>
+        <p>やっぱり自分だけのドメイン（<code>〇〇.com</code>）になると、一気に愛着が湧きます。今回はコストが安くて管理しやすい Cloudflare でドメインを取得し、Azure Static Web Apps の「カスタム ドメイン」につなぎました。</p>
+        <ul>
+          <li><strong>やること：</strong>Azure側で発行された確認用の <code>TXT</code> レコードと、接続用の <code>CNAME</code> レコードを Cloudflare の DNS 画面にコピペするだけ。</li>
+          <li><strong>SSL化も自動：</strong>設定が通ると無料のSSL証明書が自動で発行されて、<code>https://</code> で安全に開けるようになります。</li>
+        </ul>
+
+        <div class="tip-box">
+          <strong>【ハマりポイント】Cloudflareの「雲マーク」はグレーにする！</strong><br>
+          Cloudflare で CNAME レコードを追加するとき、最初はプロキシ設定（オレンジ色の雲マーク）がオンになっています。Azure 側のドメイン認証を通すときは、ここをクリックして<strong>「DNS のみ（グレーの雲）」</strong>に切り替えておかないと検証が通らないので要注意です！
+        </div>
+
+        <h2>2. プライバシーポリシーと「お問い合わせ」を作る</h2>
+        <p>個人ブログでも、外部に公開するなら「免責事項」と「連絡窓口」があると読む側も安心しやすくなります。</p>
+        <ul>
+          <li><strong>プライバシーポリシー・免責事項（<code>privacy.html</code>）：</strong>技術メモや検証ログを載せるブログなので、「記事の内容は自己責任で参考にしてね」という免責事項やアクセス解析についてのページを作り、全ページのフッターにリンクを入れました。</li>
+          <li><strong>お問い合わせフォーム：</strong>自分のメールアドレスをそのまま載せると迷惑メールが怖いので、<strong>Google フォーム</strong>でシンプルな連絡窓口を作ってリンクを貼っています。</li>
+        </ul>
+
+        <h2>3. Google Search Console と sitemap.xml を登録する</h2>
+        <p>記事を書いても、Google に存在を知ってもらわないと検索結果に出てきません。そこで Google Search Console（サーチコンソール）にサイトを登録しました。</p>
+        <ol>
+          <li><strong>所有権の確認：</strong>Search Console で自分のドメインを入力し、表示された確認用の <code>TXT</code> レコードを Cloudflare の DNS に追加して認証します。</li>
+          <li><strong>サイトマップの送信：</strong>ブログ内の全記事URLを書いた <code>sitemap.xml</code> を置いて、Search Console の「サイトマップ」画面から送信します。</li>
+        </ol>
+
+        <div class="tip-box">
+          <strong>【豆知識】登録直後は「データ処理中」でOK！</strong><br>
+          登録してすぐは「データを処理しています。1日後にもう一度ご確認ください」と表示されますが、エラーではないので大丈夫。1日〜数日ほど待つと、少しずつ検索への登録状況が見られるようになります。
+        </div>
+
+        <h2>おわりに：土台ができたらあとは書くだけ！</h2>
+        <p>ここまで整えてしまえば、あとは新しい記事の HTML を <code>posts/</code> フォルダに入れて、トップページ（<code>index.html</code>）と <code>sitemap.xml</code> にリンクを足すだけで更新できます。</p>
+        <p>ゼロから自分で作ったサイトが独自ドメインで動いていると、記事を書くモチベーションも上がります。これから個人ブログを自作してみる方の参考になれば嬉しいです！</p>
+
+        <hr style="margin: 32px 0; border: none; border-top: 1px solid var(--border);">
+        <p style="font-size: 0.9rem; color: var(--sub);">※本記事は個人の構築メモです。Cloudflare や Azure、Google Search Console の画面表示はアップデートで変わることがあります。</p>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    &copy; 2026 FreeCloudNote — Hosted on Azure Static Web Apps (Free) | <a href="/privacy.html" style="color: inherit;">プライバシーポリシー・免責事項</a> | <a href="https://docs.google.com/forms/d/e/1FAIpQLSfYIn7Ov0vkzz-fT6utMdoxbFi4cHbXHpj00FyrCpbPrV1JTw/viewform?usp=header" target="_blank" rel="noopener noreferrer" style="color: inherit;">お問い合わせ</a>
+  </footer>
+
+</body>
+</html>
