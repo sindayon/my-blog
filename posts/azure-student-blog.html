@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>【学生向け】Azure学割で完全0円の自分専用ブログを10分で作る手順 | FreeCloudNote</title>
+  <meta name="description" content="noteもレンタルサーバーも不要。Azure for StudentsとGitHubを使って完全0円で自分専用ブログを公開する手順と、学割特有のリージョン制限エラーの回避法を解説。">
+  <link rel="canonical" href="https://freecloudnote.com/posts/azure-student-blog.html">
+  <meta property="og:title" content="【学生向け】Azure学割で完全0円の自分専用ブログを10分で作る手順">
+  <meta property="og:description" content="Azure for StudentsとGitHubで完全0円ブログを公開する手順とエラー回避法">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://freecloudnote.com/posts/azure-student-blog.html">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a class="site-title" href="/">Free<span>Cloud</span>Note</a>
+      <nav>
+        <a href="/">記事一覧</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-wrap">
+      <a class="back-link" href="/">← 記事一覧に戻る</a>
+      <div class="post-meta">
+        <time datetime="2026-12-03">2026-12-03</time>
+        <span class="tag">学割・Azure</span>
+      </div>
+      <h1>【学生向け】noteもクレカも不要！Azure学割で完全0円の自分専用ブログを10分で作る手順</h1>
+
+      <div class="article-body">
+        <p>「自分のブログを作ってみたいけど、レンタルサーバー代（月1,000円〜）を払うのはちょっと…」「noteだとみんな同じデザインになってしまう」という学生におすすめなのが、<strong>Azure for Students（学割）＋ GitHub</strong> を使った完全0円ブログです。</p>
+        <p>クレジットカードの登録も、パソコンへのソフトインストールも一切不要。ブラウザ上の操作だけで10分ほどで公開できます。</p>
+
+        <h2>なぜ完全0円で維持できるのか？</h2>
+        <p>仕組みはとてもシンプルです。記事のファイル（HTML）を無料の <strong>GitHub</strong> に置き、それを <strong>Azure Static Web Apps の Free プラン</strong> と連携させるだけ。GitHub上で文章を書き換えて保存（Commit）すると、1〜2分で自動的にWebサイトへ反映されます。</p>
+
+        <h2>最短3ステップの公開手順</h2>
+        <ol>
+          <li><strong>GitHubにトップページを置く：</strong>新しいリポジトリ（例：<code>my-blog</code>）を作成し、<code>index.html</code> を作成して保存します。</li>
+          <li><strong>Azureで「静的 Web アプリ」を作成する：</strong>Azureポータルの上部検索バーで「静的 Web アプリ」と検索し、「+ 作成」へ進みます。プランは必ず <strong>Free</strong> を選び、GitHubアカウントと連携してリポジトリを指定します。</li>
+          <li><strong>公開URLを確認する：</strong>デプロイ完了後、「リソースに移動」を押すと自分専用のURL（<code>https://〇〇.azurestaticapps.net</code>）が発行されます。1〜2分待って開けば公開完了です。</li>
+        </ol>
+
+        <h2>【重要】実際にハマった2つの罠と回避法</h2>
+        <p>手順どおりに進めても、学割アカウントならではの落とし穴が2つありました。ここだけ知っておけばスムーズに通ります。</p>
+
+        <div class="callout">
+          <strong>罠1：検索で「エンタープライズ アプリケーション」を開いてしまう</strong><br>
+          英語で「Static Web Apps」と検索すると、管理用の別画面が先に出てくることがあります。日本語で<strong>「静的 Web アプリ」</strong>と検索し、「サービス」欄にある方を選ぶのが正解です。
+        </div>
+
+        <div class="callout">
+          <strong>罠2：「policy violation」の赤いエラーで作成できない</strong><br>
+          最後の「確認および作成」を押したとき、赤いエラーで止まることがあります。これは <strong>Azure for Students 特有のリージョン制限</strong> で、初期設定の「Central US」が弾かれているのが原因です。「詳細設定」タブを開いてリージョンを <strong>East Asia（東アジア）</strong> に変更すると通ります。
+        </div>
+
+        <h2>おわりに</h2>
+        <p>独自ドメイン（<code>.com</code> など）を付けたくなったら後から年1,500円ほどで紐づけることもできますし、まずは初期URLのまま完全0円で始められます。学割が使えるうちにクラウドを遊び倒したい人は、ぜひ試してみてください。</p>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    &copy; 2026 FreeCloudNote — Hosted on Azure Static Web Apps (Free)
+  </footer>
+
+</body>
+</html>
