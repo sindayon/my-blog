@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FreeCloudNote | 学生向けクラウド＆AI開発ログ</title>
+  <title>FreeCloudNote｜クラウド・AI活用と個人開発の記録</title>
   <link rel="stylesheet" href="/style.css">
   <style>
     body {
@@ -12,65 +12,67 @@
       color: #222;
       max-width: 780px;
       margin: 0 auto;
-      padding: 24px 16px 48px;
+      padding: 20px 16px 56px;
       background-color: #fafafa;
     }
-    header {
-      margin-bottom: 28px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid #e5e7eb;
+    header.site-header {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 24px 20px;
+      margin-bottom: 24px;
     }
     .site-title {
-      margin: 0 0 6px;
-      font-size: 1.6rem;
-    }
-    .site-title a {
-      text-decoration: none;
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+      line-height: 1.35;
       color: #111827;
     }
     .site-desc {
       margin: 0;
-      color: #4b5563;
       font-size: 0.95rem;
+      color: #4b5563;
+    }
+    h2.section-title {
+      margin: 0 0 14px;
+      font-size: 1.15rem;
+      color: #111827;
     }
     .post-list {
-      list-style: none;
-      padding: 0;
-      margin: 24px 0 0;
-      display: grid;
-      gap: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
-    .post-item {
+    .post-card {
       background: #fff;
       border: 1px solid #e5e7eb;
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 18px 20px;
     }
     .post-date {
-      font-size: 0.85rem;
+      margin: 0 0 6px;
+      font-size: 0.84rem;
       color: #6b7280;
-      margin-bottom: 6px;
     }
-    .post-title {
+    .post-card h3 {
       margin: 0 0 8px;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       line-height: 1.45;
     }
-    .post-title a {
-      text-decoration: none;
+    .post-card h3 a {
       color: #0369a1;
-      font-weight: bold;
+      text-decoration: none;
     }
-    .post-title a:hover {
+    .post-card h3 a:hover {
       text-decoration: underline;
     }
-    .post-excerpt {
+    .post-card p.post-summary {
       margin: 0;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       color: #374151;
     }
     footer {
-      margin-top: 48px;
+      margin-top: 40px;
       padding-top: 16px;
       border-top: 1px solid #e5e7eb;
       font-size: 0.88rem;
@@ -79,44 +81,38 @@
   </style>
 </head>
 <body>
-  <header>
-    <h1 class="site-title"><a href="/index.html">FreeCloudNote</a></h1>
-    <p class="site-desc">学生向けに、Azureの学割枠やAI・クラウド開発の実験ログをゆるっとまとめるブログです。</p>
+  <header class="site-header">
+    <h1 class="site-title">FreeCloudNote</h1>
+    <p class="site-desc">社会人学生として学びながら、Google AI Plus や Azure for Students などを活用したクラウド・AI実験や開発の記録をまとめています。</p>
   </header>
 
   <main>
-    <h2>記事一覧</h2>
-    <ul class="post-list">
-      <li class="post-item">
-        <div class="post-date">2026-12-03</div>
-        <h3 class="post-title">
-          <a href="/posts/azure-for-students-guide.html">【学生向け】クレカなし＆学割の「Azure for Students」でできること＆0円運用のコツ</a>
-        </h3>
-        <p class="post-excerpt">
-          実は学生ってめちゃくちゃ得！通常利用とのざっくり比較や、0円運用のコツ、AIにスクショを見せながら対話で進める進め方をまとめました。
-        </p>
-      </li>
+    <h2 class="section-title">記事一覧</h2>
+    <div class="post-list">
+      <article class="post-card">
+        <p class="post-date">2026-12-03 ・ 学生向け・AI活用</p>
+        <h3><a href="/posts/2026-12-03-gemini-student-benefits.html">【学生向け】Geminiの学割でできること＆失敗しない使い方</a></h3>
+        <p class="post-summary">Google AI Plus（1年無料・8,700円相当お得）のメリットや、意外と知られていない盲点、スマホでも試しやすい活用法、Azure for Students との組み合わせをまとめました。</p>
+      </article>
 
-      <li class="post-item">
-        <div class="post-date">2026-11-30</div>
-        <h3 class="post-title">
-          <a href="/posts/azure-student-blog.html">Azure for Students で個人ブログを立ち上げた記録</a>
-        </h3>
-        <p class="post-excerpt">
-          Azure Static Web Apps とドメイン設定を使って、学生向けの個人ブログを公開するまでのステップをまとめました。
-        </p>
-      </li>
+      <article class="post-card">
+        <p class="post-date">Azure / クラウド活用</p>
+        <h3><a href="/posts/azure-for-students-guide.html">Azure for Students の活用ガイド</a></h3>
+        <p class="post-summary">学生向け特典を使ったクラウド開発・実験環境の作り方や活用メモ。</p>
+      </article>
 
-      <li class="post-item">
-        <div class="post-date">2026-11-30</div>
-        <h3 class="post-title">
-          <a href="/posts/stock-screening-overview.html">日本株スクリーニング＆AI分析の仕組み概要</a>
-        </h3>
-        <p class="post-excerpt">
-          データ取得から定性評価、自動通知までの流れと、運用するうえでの考え方を整理した記事です。
-        </p>
-      </li>
-    </ul>
+      <article class="post-card">
+        <p class="post-date">Azure / 体験記</p>
+        <h3><a href="/posts/azure-student-blog.html">Azure 学割で始めるクラウド活用記録</a></h3>
+        <p class="post-summary">実際に使ってみた感想や、つまずきやすいポイントのまとめ。</p>
+      </article>
+
+      <article class="post-card">
+        <p class="post-date">個人開発 / 投資分析</p>
+        <h3><a href="/posts/stock-screening-overview.html">日本株スクリーニング仕組みの概要</a></h3>
+        <p class="post-summary">定量指標や開示情報・AI評価を組み合わせて分析する仕組みの記録。</p>
+      </article>
+    </div>
   </main>
 
   <footer>
