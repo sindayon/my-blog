@@ -3,64 +3,124 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FreeCloudNote — 無料クラウド・AI自動化・投資の実験ノート</title>
-  <meta name="description" content="Azure学割や無料クラウド枠、Python、Gemini APIを活用して、0円ブログ構築や日本株の自動スクリーニング基盤を作る個人開発・検証ログ。">
-  <link rel="canonical" href="https://freecloudnote.com/">
-  <meta property="og:title" content="FreeCloudNote">
-  <meta property="og:description" content="無料クラウド・AI自動化・日本株データ分析の実験ノート">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://freecloudnote.com/">
+  <title>FreeCloudNote | 学生向けクラウド＆AI開発ログ</title>
   <link rel="stylesheet" href="/style.css">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      line-height: 1.75;
+      color: #222;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+      background-color: #fafafa;
+    }
+    header {
+      margin-bottom: 28px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .site-title {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+    }
+    .site-title a {
+      text-decoration: none;
+      color: #111827;
+    }
+    .site-desc {
+      margin: 0;
+      color: #4b5563;
+      font-size: 0.95rem;
+    }
+    .post-list {
+      list-style: none;
+      padding: 0;
+      margin: 24px 0 0;
+      display: grid;
+      gap: 16px;
+    }
+    .post-item {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .post-date {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+    .post-title {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+      line-height: 1.45;
+    }
+    .post-title a {
+      text-decoration: none;
+      color: #0369a1;
+      font-weight: bold;
+    }
+    .post-title a:hover {
+      text-decoration: underline;
+    }
+    .post-excerpt {
+      margin: 0;
+      font-size: 0.92rem;
+      color: #374151;
+    }
+    footer {
+      margin-top: 48px;
+      padding-top: 16px;
+      border-top: 1px solid #e5e7eb;
+      font-size: 0.88rem;
+      color: #6b7280;
+    }
+  </style>
 </head>
 <body>
-
   <header>
-    <div class="header-inner">
-      <a class="site-title" href="/">Free<span>Cloud</span>Note</a>
-      <nav>
-        <a href="/">記事一覧</a>
-      </nav>
-    </div>
+    <h1 class="site-title"><a href="/index.html">FreeCloudNote</a></h1>
+    <p class="site-desc">学生向けに、Azureの学割枠やAI・クラウド開発の実験ログをゆるっとまとめるブログです。</p>
   </header>
 
-  <main class="container">
-    <section class="profile">
-      <div class="avatar">FC</div>
-      <div>
-        <h1>FreeCloudNote</h1>
-        <p>Azure学割・無料クラウド枠とPython・Gemini APIを使い倒し、0円ブログ運営や日本株の自動分析ボットなどを作る実験ノートです。</p>
-      </div>
-    </section>
+  <main>
+    <h2>記事一覧</h2>
+    <ul class="post-list">
+      <li class="post-item">
+        <div class="post-date">2026-12-03</div>
+        <h3 class="post-title">
+          <a href="/posts/azure-for-students-guide.html">【学生向け】クレカなし＆学割の「Azure for Students」でできること＆0円運用のコツ</a>
+        </h3>
+        <p class="post-excerpt">
+          実は学生ってめちゃくちゃ得！通常利用とのざっくり比較や、0円運用のコツ、AIにスクショを見せながら対話で進める進め方をまとめました。
+        </p>
+      </li>
 
-    <section>
-      <div class="section-label">Latest Posts</div>
-      <div class="post-list">
+      <li class="post-item">
+        <div class="post-date">2026-11-30</div>
+        <h3 class="post-title">
+          <a href="/posts/azure-student-blog.html">Azure for Students で個人ブログを立ち上げた記録</a>
+        </h3>
+        <p class="post-excerpt">
+          Azure Static Web Apps とドメイン設定を使って、学生向けの個人ブログを公開するまでのステップをまとめました。
+        </p>
+      </li>
 
-        <a class="post-card" href="/posts/azure-student-blog.html">
-          <div class="post-meta">
-            <time datetime="2026-12-03">2026-12-03</time>
-            <span class="tag">学割・Azure</span>
-          </div>
-          <h2>【学生向け】noteもクレカも不要！Azure学割で完全0円の自分専用ブログを10分で作る手順</h2>
-          <p>レンタルサーバー代も手数料もゼロ。Azure for Studentsの無料枠とGitHubだけで自分専用ブログを公開した手順と、学割特有のエラー回避法をまとめました。</p>
-        </a>
-
-        <a class="post-card" href="/posts/stock-screening-overview.html">
-          <div class="post-meta">
-            <time datetime="2026-12-03">2026-12-03</time>
-            <span class="tag">投資・AI自動化</span>
-          </div>
-          <h2>維持費ほぼ0円！Azure Functions × Geminiで日本株の自動スクリーニング基盤を作った話</h2>
-          <p>J-Quants APIとEDINETの一次情報を組み合わせ、毎週自動でクオリティ・バリュー株を抽出してGmailへレポートを届ける仕組みの全体像を紹介します。</p>
-        </a>
-
-      </div>
-    </section>
+      <li class="post-item">
+        <div class="post-date">2026-11-30</div>
+        <h3 class="post-title">
+          <a href="/posts/stock-screening-overview.html">日本株スクリーニング＆AI分析の仕組み概要</a>
+        </h3>
+        <p class="post-excerpt">
+          データ取得から定性評価、自動通知までの流れと、運用するうえでの考え方を整理した記事です。
+        </p>
+      </li>
+    </ul>
   </main>
 
-<footer>
+  <footer>
     &copy; 2026 FreeCloudNote — Hosted on Azure Static Web Apps (Free) | <a href="/privacy.html" style="color: inherit;">プライバシーポリシー・免責事項</a> | <a href="https://docs.google.com/forms/d/e/1FAIpQLSfYIn7Ov0vkzz-fT6utMdoxbFi4cHbXHpj00FyrCpbPrV1JTw/viewform?usp=header" target="_blank" rel="noopener noreferrer" style="color: inherit;">お問い合わせ</a>
   </footer>
-
 </body>
 </html>
