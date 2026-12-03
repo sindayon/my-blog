@@ -35,13 +35,18 @@
       <div class="article-body">
         <p>日本の上場企業約4,000社の中から、割安かつ財務が健全な銘柄を人間の目だけで探し続けるのは限界があります。そこで、<strong>Azure Functions（サーバーレス）</strong>と <strong>Gemini API</strong> を組み合わせて、パソコンの電源を切ったまま毎週自動でスクリーニングしてくれる基盤を作りました。</p>
 
-        <h2>使用した無料API・クラウド構成</h2>
+        <h2>システム全体像と使用した無料API・クラウド構成</h2>
+        <figure style="margin: 24px 0; text-align: center;">
+          <img src="/system-architecture.jpg" alt="自動スクリーニングとブログ更新のシステム全体像" style="max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #e2e8f0;">
+          <figcaption style="font-size: 0.85rem; color: #64748b; margin-top: 8px;">図1. 自動スクリーニングとブログ更新のシステム全体像</figcaption>
+        </figure>
+
         <ul>
           <li><strong>実行基盤：</strong>Azure Functions（Python）＋ Azure Blob Storage（結果CSV・キャッシュ保存）</li>
           <li><strong>定量データ：</strong>J-Quants API（財務指標・株価・売買代金）</li>
           <li><strong>一次情報：</strong>金融庁 EDINET API（有価証券報告書・半期報告書の本文テキスト）</li>
           <li><strong>定性評価：</strong>Google Gemini API（競争優位性・カタリスト・バリュートラップリスクを5段階採点）</li>
-          <li><strong>通知先：</strong>Gmail（Python標準ライブラリで毎週自動レポート送信）</li>
+          <li><strong>通知先：</strong>Gmail・LINE（毎週自動レポート送信）</li>
         </ul>
 
         <h2>工夫したポイント</h2>
@@ -49,13 +54,13 @@
         <p>さらに、通過した銘柄だけEDINETから実際の有価証券報告書を取得してGeminiに読ませることで、数字だけでは見えない事業の強みや株主還元の姿勢までレポート化しています。</p>
 
         <h2>クラウド移行して良かったこと</h2>
-        <p>無料枠のAPIは夜間に混雑（503エラー）しやすいですが、Azure Functionsのタイマー実行で<strong>毎週土曜日の早朝</strong>に自動実行するようにしたことで、安定してレポートがGmailに届くようになりました。</p>
+        <p>無料枠のAPIは夜間に混雑（503エラー）しやすいですが、Azure Functionsのタイマー実行で<strong>毎週土曜日の早朝</strong>に自動実行するようにしたことで、安定してレポートが届くようになりました。</p>
         <p>今後は、各APIの連携でハマったポイントや具体的な構築ノウハウも少しずつ記事にまとめていく予定です。</p>
       </div>
     </article>
   </main>
 
-<footer>
+  <footer>
     &copy; 2026 FreeCloudNote — Hosted on Azure Static Web Apps (Free) | <a href="/privacy.html" style="color: inherit;">プライバシーポリシー・免責事項</a> | <a href="https://docs.google.com/forms/d/e/1FAIpQLSfYIn7Ov0vkzz-fT6utMdoxbFi4cHbXHpj00FyrCpbPrV1JTw/viewform?usp=header" target="_blank" rel="noopener noreferrer" style="color: inherit;">お問い合わせ</a>
   </footer>
 
