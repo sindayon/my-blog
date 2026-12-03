@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>【学生向け】クレカなし＆学割の「Azure for Students」でできること＆0円運用のコツ | FreeCloudNote</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      line-height: 1.8;
+      color: #222;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+      background-color: #fafafa;
+    }
+    header {
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .site-name {
+      font-weight: bold;
+      font-size: 1.1rem;
+      text-decoration: none;
+      color: #111827;
+    }
+    .meta {
+      color: #6b7280;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+    .badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.8rem;
+      font-weight: bold;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+    h1 {
+      font-size: 1.65rem;
+      line-height: 1.4;
+      margin: 8px 0 16px;
+      color: #111827;
+    }
+    h2 {
+      font-size: 1.25rem;
+      margin-top: 32px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e5e7eb;
+      color: #111827;
+    }
+    h3 {
+      font-size: 1.05rem;
+      margin-top: 20px;
+      color: #1f2937;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      background: #fff;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid #d1d5db;
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f3f4f6;
+      font-weight: bold;
+    }
+    blockquote {
+      background: #f0f9ff;
+      border-left: 4px solid #0284c7;
+      padding: 14px 16px;
+      border-radius: 6px;
+      margin: 18px 0;
+    }
+    .note {
+      font-size: 0.88rem;
+      color: #4b5563;
+    }
+    footer {
+      margin-top: 48px;
+      padding-top: 16px;
+      border-top: 1px solid #e5e7eb;
+      font-size: 0.88rem;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="site-name" href="/index.html">FreeCloudNote</a>
+  </header>
+
+  <article>
+    <div class="meta">
+      2026-12-03 <span class="badge">学割・Azure</span>
+    </div>
+    <h1>【学生向け】クレカなし＆学割の「Azure for Students」でできること＆0円運用のコツ</h1>
+
+    <p>
+      実は学生って、クラウドやAIを試すうえでめちゃくちゃ得な立場にいます。<br>
+      「クラウドってなんか凄そうだけど、学生が使うと急に高額請求が来そうで怖い……」<br>
+      「クレジットカード持ってないけど、何か作れるのかな？」
+    </p>
+
+    <p>
+      そんな不安を持っている学生に向けて、Microsoftの学割枠 <strong>Azure for Students</strong> の使い方と、0円（あるいは超少額）で安全に遊ぶためのコツをゆるっとまとめました。お金をかけずに「自分のPCの外で動く仕組み」を作れるのは、学生のうちならではの特権です。
+    </p>
+
+    <h2>1. Azure for Students って本当にタダなの？</h2>
+    <p>
+      結論からいうと、条件を満たす学生なら <strong>クレカ登録なし</strong> で始められて、学割枠や無料枠の範囲内ならお金をかけずにいろいろ試せます。
+    </p>
+    <ul>
+      <li><strong>クレカ不要</strong> で申し込みやすい</li>
+      <li>自分のPCの中だけで動かしていたコードを、クラウド上で動かしてみる体験ができる</li>
+      <li>個人開発や勉強の「実験場」としてハードルがかなり低い</li>
+    </ul>
+    <p class="note">
+      ※制度内容やクレジット・無料枠の条件は変更されることがあるため、利用時は公式ページもチェックしておくと安心です。
+    </p>
+
+    <h2>2. 通常利用と学生（学割）のざっくり比較</h2>
+    <p>
+      「通常だとどれくらいかかるものが、学生だとどれくらいで済むの？」というイメージをざっくり比べると、お得感がわかりやすいです。
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>項目</th>
+          <th>通常の利用イメージ</th>
+          <th>学生（Azure for Students）のイメージ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>始め方・クレカ</strong></td>
+          <td>クレジットカード登録が基本</td>
+          <td><strong>クレカ不要</strong> でスタートしやすい</td>
+        </tr>
+        <tr>
+          <td><strong>クレジット・無料枠</strong></td>
+          <td>一般向け無料枠や従量課金が中心</td>
+          <td><strong>年間 $100（約1.5万円前後・為替で変動）相当のクレジット＋無料枠</strong> を活用できる</td>
+        </tr>
+        <tr>
+          <td><strong>仮想マシン（VM）を1か月動かしっぱなしにした場合</strong></td>
+          <td>汎用サイズだと <strong>月 約$95前後</strong>（1年だと約$1,100超の規模になることも）</td>
+          <td>無料枠の小型VMやクレジットを活用すれば、実験・学習の範囲なら <strong>実質0円〜クレジット内</strong> で試せる</td>
+        </tr>
+        <tr>
+          <td><strong>ブログ公開・小さな定期処理（Functions / Static Web Apps / 小規模ストレージ）</strong></td>
+          <td>利用量に応じた従量課金（小規模なら月数百円〜数千円程度になることも）</td>
+          <td>無料枠やクレジットの範囲内に収まりやすく、<strong>0円運用</strong> を狙いやすい</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">
+      ※金額や為替換算はあくまでざっくりとした目安です。実際の料金や無料枠は公式の料金計算ツール・案内をご確認ください。
+    </p>
+
+    <blockquote>
+      たとえばサーバー（仮想マシン）を1か月動かしっぱなしにすると、通常の従量課金だと月あたり数千円〜1万円前後の規模になることもあります。それが学生向けの <strong>Azure for Students</strong> なら、クレカなし・学割の枠組みで試せるので、実験や個人開発の最初の一歩としてはめちゃくちゃお得です。
+    </blockquote>
+
+    <h2>3. 学生のうちにやっておくと面白い「できること」3選</h2>
+    <p>
+      いきなり大きいものを作ろうとしなくて大丈夫です。まずはちっちゃい仕組みを1個動かしてみるだけでもかなり勉強になります。
+    </p>
+
+    <h3>① 自分のWebサイトやブログを公開する</h3>
+    <p>
+      HTMLやCSSで作ったページやブログをクラウドに載せると、「URLで人にすぐ見せられる形」になります。就活や自己紹介でも出しやすいし、ドメイン設定やHTTPS化などWebの仕組みも自然と身につきます。
+    </p>
+
+    <h3>② ちょっとした自動処理や通知ボットを動かす</h3>
+    <p>
+      「決まった時間に自動で動かす」「データを取って整理し、LINEやメールに通知する」みたいな小さな自動化はクラウドと好相性です。自分のPCを落としていても動く感覚は、一回体験するとけっこう面白いです。
+    </p>
+
+    <h3>③ AI APIと組み合わせて実験する</h3>
+    <p>
+      クラウド上の処理とAIを組み合わせると、要約や分類、ちょっとした便利ツールなどを試せます。まずは少ないデータや手動テストから始めると安心です。
+    </p>
+
+    <h2>4. 「うっかり課金」を防ぐ0円運用のコツ</h2>
+    <p>
+      クラウドで一番こわいのは「使っていないのに動きっぱなしになること」や「想定よりたくさん動いてしまうこと」です。次の3つだけ意識しておくとグッと安心できます。
+    </p>
+    <ul>
+      <li><strong>使わないものは消す・止める：</strong> テストで作ったリソースをそのまま放置しないクセをつけます。</li>
+      <li><strong>まずは小さいテストから始める：</strong> いきなり大量のデータを処理したり、短い間隔で自動実行したりせず、最初は少ない件数や手動実行で動きを確かめます。</li>
+      <li><strong>予算アラートやコスト画面をたまに覗く：</strong> いくら使っているか確認できる画面をときどき見て、通知設定などを入れておくと安心です。</li>
+    </ul>
+
+    <h2>5. 全部自分で考えなくてOK！AIと対話しながら進めよう</h2>
+    <p>
+      最初から完璧な知識を持っていなくても全然大丈夫です。わからないところを質問したり、エラーや謎の画面をスクショしてAIに送ったりしながら、対話していくと誰でも形にできます。
+    </p>
+    <ol>
+      <li>まずは小さなページやスクリプトを1つ用意する</li>
+      <li>クラウド上で動かしてみて、詰まったらスクショやエラー文をAIに見せて直す</li>
+      <li>できた仕組みや工夫をメモに残す</li>
+    </ol>
+    <p>
+      学生のうちは「お金をかけずにいろいろ試せるお得感」を存分に活かせる時期です。「自分のPCの中だけじゃなくて、クラウド上でも動くものを作れた」という経験は、自分のスキルアップにも直結しますし、就職活動でも大きな強みになります。まずは気になる小さなネタから気軽に触ってみてください！
+    </p>
+  </article>
+
+  <footer>
+    &copy; 2026 FreeCloudNote — Hosted on Azure Static Web Apps (Free) | <a href="/privacy.html" style="color: inherit;">プライバシーポリシー・免責事項</a> | <a href="https://docs.google.com/forms/d/e/1FAIpQLSfYIn7Ov0vkzz-fT6utMdoxbFi4cHbXHpj00FyrCpbPrV1JTw/viewform?usp=header" target="_blank" rel="noopener noreferrer" style="color: inherit;">お問い合わせ</a>
+  </footer>
+</body>
+</html>
