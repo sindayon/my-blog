@@ -16,6 +16,7 @@ body {
   color: var(--text);
   margin: 0;
   line-height: 1.85;
+  overflow-wrap: break-word;
 }
 
 header {
@@ -140,9 +141,10 @@ nav a:hover { color: var(--accent); }
   font-weight: 700;
 }
 
-.post-card h2 {
+.post-card h2,
+.post-card h3 {
   margin: 0 0 8px;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   line-height: 1.45;
 }
 
@@ -186,6 +188,11 @@ nav a:hover { color: var(--accent); }
   border-bottom: 2px solid var(--border);
 }
 
+.article-body h3 {
+  font-size: 1.08rem;
+  margin: 24px 0 10px;
+}
+
 .article-body ul, .article-body ol {
   margin: 0 0 20px;
   padding-left: 22px;
@@ -198,9 +205,54 @@ nav a:hover { color: var(--accent); }
   padding: 2px 6px;
   border-radius: 4px;
   font-size: 0.9em;
+  word-break: break-all;
 }
 
-.callout {
+/* 画像・図解 */
+.article-body figure {
+  margin: 24px 0;
+  text-align: center;
+}
+
+.article-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.article-body figcaption {
+  font-size: 0.85rem;
+  color: var(--sub);
+  margin-top: 8px;
+}
+
+/* 比較表 */
+.article-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 0.92rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.article-body th,
+.article-body td {
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.article-body th {
+  background: #f1f5f9;
+  font-weight: 700;
+}
+
+/* 注意点・ポイント枠 */
+.callout,
+.tip-box {
   background: var(--accent-bg);
   border-left: 4px solid var(--accent);
   padding: 16px 20px;
