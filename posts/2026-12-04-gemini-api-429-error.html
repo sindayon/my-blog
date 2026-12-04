@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gemini APIの「429 RESOURCE_EXHAUSTED」エラーの原因と対処法｜無料枠で止まらない工夫 | FreeCloudNote</title>
+  <meta name="description" content="Gemini APIの無料枠でよく出る「429 RESOURCE_EXHAUSTED」エラーの原因（1分・1日の上限）と、リセット時間の目安、Pythonのtime.sleepや実行時間の工夫でエラーを回避する方法を実体験ベースで解説します。">
+  <link rel="canonical" href="https://freecloudnote.com/posts/2026-12-04-gemini-api-429-error.html">
+  <meta property="og:title" content="Gemini APIの「429 RESOURCE_EXHAUSTED」エラーの原因と対処法｜無料枠で止まらない工夫">
+  <meta property="og:description" content="Gemini API無料枠の429エラーの原因と、自動処理が止まらないための実践的な回避策をまとめました。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://freecloudnote.com/posts/2026-12-04-gemini-api-429-error.html">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/my-blog_favicon.svg" type="image/svg+xml">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      line-height: 1.8;
+      color: #222;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+      background-color: #fafafa;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: #0369a1;
+      text-decoration: none;
+    }
+    .back-link:hover {
+      text-decoration: underline;
+    }
+    article {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 24px 20px;
+    }
+    .post-meta {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 18px;
+      font-size: 1.45rem;
+      line-height: 1.45;
+      color: #111827;
+    }
+    h2 {
+      margin: 32px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 1.2rem;
+      line-height: 1.4;
+      color: #111827;
+    }
+    h3 {
+      margin: 20px 0 8px;
+      font-size: 1.05rem;
+      line-height: 1.45;
+      color: #0f172a;
+    }
+    p {
+      margin: 0 0 14px;
+      font-size: 0.98rem;
+    }
+    ul, ol {
+      margin: 8px 0 18px;
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+    }
+    pre {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 14px 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.86rem;
+      line-height: 1.6;
+      margin: 14px 0 18px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: #f1f5f9;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+    }
+    .note-box {
+      background-color: #f8fafc;
+      border-left: 4px solid #0284c7;
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      margin: 16px 0;
+      font-size: 0.92rem;
+      color: #334155;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 16px 0 18px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      min-width: 480px;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background-color: #f8fafc;
+      font-weight: bold;
+      color: #0f172a;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .disclaimer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+    footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid #e5e7eb;
+      font-size: 0.88rem;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <a class="back-link" href="/index.html">← 記事一覧に戻る</a>
+
+  <article>
+    <div class="post-meta">2026-12-04 ・ Gemini API・エラー解決</div>
+    <h1>Gemini APIの「429 RESOURCE_EXHAUSTED」エラーの原因と対処法｜無料枠で止まらない工夫</h1>
+
+    <figure style="margin: 24px 0; text-align: center;">
+      <img src="/images/gemini-429-error.png" alt="Gemini APIで429エラーが発生して、困惑しながら対策を考える開発者のイラスト" style="max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #e2e8f0;">
+      <figcaption style="font-size: 0.85rem; color: #64748b; margin-top: 8px;">図1. 開発中に突然現れる「429 RESOURCE_EXHAUSTED」のエラーイメージ</figcaption>
+    </figure>
+
+    <p>PythonやAzure Functionsから <strong>Gemini API の無料枠</strong> を呼び出して自動処理やテストを回していると、次のようなエラーで止まってしまうことがあります。</p>
+
+    <pre><code>429 RESOURCE_EXHAUSTED.
+{'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details...
+GenerateRequestsPerDayPerProjectPerModel-FreeTier'}}</code></pre>
+
+    <p>最初に見ると「コードが間違っているのかな？」「課金しないと使えないの？」と焦りますが、ほとんどの場合はプログラムのバグではなく<strong>無料枠の回数制限（レートリミット）</strong>に引っかかっているだけです。</p>
+    <p>この記事では、実際に自動スクリプト開発で何度もこのエラーに遭遇した経験をもとに、原因の見分け方と無料枠のまま止まらず動かすための工夫をまとめました。</p>
+
+    <h2>1. 429 RESOURCE_EXHAUSTED が起きる2つの原因</h2>
+    <p>Gemini API の無料枠には、主に<strong>「1分あたりの回数（RPM）」</strong>と<strong>「1日あたりの回数（RPD）」</strong>の上限があります。エラー文の中身を見ると、どちらに引っかかったかがわかります。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>制限の種類</th>
+            <th>原因と主な発生シーン</th>
+            <th>回復するタイミング・目安</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1分あたりの制限（RPM）</strong></td>
+            <td>forループなどで何件ものリクエストを「待機時間なし」で連続で送信したとき。</td>
+            <td>1〜3分ほど待つだけで、自動的に回復します。</td>
+          </tr>
+          <tr>
+            <td><strong>1日あたりの制限（RPD）</strong></td>
+            <td>動作確認で何度もテスト実行を繰り返し、1日の上限回数を使い切ったとき。</td>
+            <td>米国太平洋時間の午前0時（日本時間の16:00〜17:00頃）にリセット。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note-box">
+      <strong>似たエラー「503 UNAVAILABLE」との違い</strong><br>
+      429ではなく <code>503 UNAVAILABLE（This model is currently experiencing high demand）</code> が出た場合は、自分自身の上限ではなく<strong>Google側のサーバー混雑</strong>が原因です。少し時間を置くか、コード内に再試行（リトライ）処理を入れておくと通るようになります。
+    </div>
+
+    <h2>2. 無料枠で止まらないための実践的な対処法4つ</h2>
+    <p>有料プランに切り替えなくても、コードと動かし方を少し工夫するだけで429エラーはかなり防げます。</p>
+
+    <h3>① 処理の合間に <code>time.sleep()</code> とリトライを入れる</h3>
+    <p>ループ処理で連続してAPIを叩くと、1分あたりの上限（RPM）にすぐ当たります。リクエストの間に数秒の待機を入れ、エラー時も少し待って再試行する形にしておくと安定します。</p>
+
+    <pre><code>import time
+from google import genai
+
+client = genai.Client(api_key="YOUR_API_KEY")
+
+def call_gemini_with_retry(prompt: str):
+    for wait_sec in [5, 15, 30]:
+        try:
+            response = client.models.generate_content(
+                model="gemini-3.8-flash",
+                contents=prompt,
+            )
+            return response.text
+        except Exception as e:
+            print(f"一時エラーのため {wait_sec}秒待機して再試行します: {e}")
+            time.sleep(wait_sec)
+    return None</code></pre>
+
+    <p>※1日あたりの上限（RPD）に達している場合は数秒待っても回復しないため、そのときは「AI判定をスキップして生データだけ保存する」ようにしておくと、せっかく集めたデータが無駄になりません。</p>
+
+    <h3>② 1件ずつ投げず「件数を絞る」または「一括判定」にする</h3>
+    <p>たとえば100件のデータを1件ずつGeminiに送ると、それだけで100回分の枠を消費してしまいます。</p>
+    <ul>
+      <li><strong>先にプログラム側で絞り込む：</strong> 数値条件やキーワードで上位3〜10件まで減らしてからAIに渡す</li>
+      <li><strong>まとめて1回で投げる：</strong> 10件分のタイトルや要約を1つのプロンプトにまとめ、1回のAPI呼び出しで一括判定させる</li>
+    </ul>
+    <p>これだけでAPIの呼び出し回数を数分の1〜数十分の1に減らせるため、無料枠の1日上限にも余裕が生まれます。</p>
+
+    <h3>③ テスト実行と本番実行を分ける（早朝タイマー実行が強い）</h3>
+    <p>1日の制限（RPD）を踏む一番の原因は、開発中の<strong>テスト連打</strong>です。データ取得や保存のテストをしている間はGeminiの呼び出し部分を一時的にコメントアウトするか、ダミー文字を返すようにしておくと枠を温存できます。</p>
+    <p>また、本番運用では Azure Functions などのタイマー実行を使い、<strong>比較的空いている早朝（例：朝7時）に1日1回だけ自動で動かす</strong>ようにすると、429も503もほとんど起きなくなります。</p>
+
+    <h3>④ 軽量モデルへの自動切り替え（フォールバック）を用意する</h3>
+    <p>メインで使っているモデルが混雑・制限に当たったときに、別モデル（例：<code>flash</code> がダメなら <code>flash-lite</code> など）へ自動で切り替えるループを組んでおくと、完走率がぐっと上がります。</p>
+
+    <h2>3. エラー文をAIに見せて直すときのコツ</h2>
+    <p>APIエラーが出たとき、「動きません」とだけAIに聞くよりも、<strong>ターミナルに出たエラー文をそのまま貼り付ける</strong>のが一番早く解決します。</p>
+    <ul>
+      <li><code>429 RESOURCE_EXHAUSTED</code> なのか <code>503 UNAVAILABLE</code> なのか <code>404 NOT_FOUND</code>（モデル名ミス・終了）なのかが一発で判別できる</li>
+      <li><code>retryDelay</code> や <code>quotaId</code> を見れば「数分待てばいいのか、翌日まで待つべきか」まで正確にわかる</li>
+    </ul>
+    <p>※ただし、エラーログの中に自分の <strong>APIキーやパスワードが含まれていないか</strong> だけは貼り付ける前に確認しておきましょう。</p>
+
+    <h2>おわりに</h2>
+    <p>Gemini API の <code>429 RESOURCE_EXHAUSTED</code> は、無料枠で自動化ツールを作っているとほぼ確実に一度は出会うエラーです。待機時間（<code>time.sleep</code>）・呼び出し回数の削減・早朝の定期実行の3つを押さえておけば、無料枠のままでも十分実用的に動かせます。</p>
+
+    <div class="disclaimer">
+      ※本記事は個人開発の検証メモです。Gemini API の無料枠の上限回数やリセット時刻、利用可能なモデル名は変更される場合があるため、最新情報は Google AI Studio の公式ドキュメントをご確認ください。
+    </div>
+  </article>
+
+  <footer>
+    &copy; 2026 FreeCloudNote — Hosted on Azure Static Web Apps (Free) | <a href="/privacy.html" style="color: inherit;">プライバシーポリシー・免責事項</a> | <a href="https://docs.google.com/forms/d/e/1FAIpQLSfYIn7Ov0vkzz-fT6utMdoxbFi4cHbXHpj00FyrCpbPrV1JTw/viewform?usp=header" target="_blank" rel="noopener noreferrer" style="color: inherit;">お問い合わせ</a>
+  </footer>
+</body>
+</html>
