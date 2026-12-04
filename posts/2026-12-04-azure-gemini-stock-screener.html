@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>維持費ほぼ0円！Azure Functions × Gemini API で「日本株の自動スクリーニング基盤」を作った話 | FreeCloudNote</title>
+  <meta name="description" content="Azure FunctionsとGemini API、J-Quants・EDINET APIを組み合わせて、約4,000社の日本株から割安・高財務銘柄を毎週自動抽出して通知するシステム構成をまとめました。">
+  <link rel="canonical" href="https://freecloudnote.com/posts/2026-12-04-azure-gemini-stock-screener.html">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/my-blog_favicon.svg" type="image/svg+xml">
+  <style>
+    .tip-box {
+      background: #f0f9ff;
+      border-left: 4px solid #2563eb;
+      padding: 14px 16px;
+      border-radius: 6px;
+      margin: 18px 0;
+      font-size: 0.95rem;
+    }
+    .article-body p {
+      margin-bottom: 18px;
+    }
+    .article-body li {
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a class="site-title" href="/">Free<span>Cloud</span>Note</a>
+      <nav>
+        <a href="/">記事一覧</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-wrap">
+      <a class="back-link" href="/">← 記事一覧に戻る</a>
+      <div class="post-meta">
+        <span>2026-12-04</span>
+        <span class="tag">投資・AI自動化</span>
+      </div>
+      <h1>維持費ほぼ0円！Azure Functions × Gemini API で「日本株の自動スクリーニング基盤」を作った話</h1>
+
+      <div class="article-body">
+        <p>日本の上場企業は約4,000社あります。その中から「割安で、しかも財務がしっかりしている銘柄」を人間の目だけで毎週探し続けるのは、どうしても限界があります。</p>
+
+        <p>そこで今回は、<strong>Azure Functions</strong>（サーバーレスの自動実行環境）と <strong>Gemini API</strong> を組み合わせて、パソコンの電源を切ったまま毎週自動で銘柄を絞り込み・分析してスマホへ通知してくれる基盤を作りました。</p>
+
+        <figure style="margin: 24px 0; text-align: center;">
+          <img src="/images/system-architecture-simple.jpg" alt="Azure FunctionsとGemini APIを使った日本株自動スクリーニングの構成図" style="max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #e2e8f0;">
+          <figcaption style="font-size: 0.85rem; color: #64748b; margin-top: 8px;">図1. Azure Functions × Gemini API による自動スクリーニング＆通知の全体像</figcaption>
+        </figure>
+
+        <h2>1. 使った無料API・クラウド構成と役割</h2>
+        <p>個人運用向けに、サーバー代やAPI利用料がほぼ無料枠内に収まるスリムな構成を組みました。約4,000社から厳選銘柄を抽出する流れと、各サービスの役割は以下の通りです。</p>
+
+        <figure style="margin: 24px 0; text-align: center;">
+          <img src="/images/stock-screening-steps.jpg" alt="定量スクリーニングとAI定性分析の2段階選別フロー" style="max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #e2e8f0;">
+          <figcaption style="font-size: 0.85rem; color: #64748b; margin-top: 8px;">図2. 約4,000社から通知までの2段階選別プロセス</figcaption>
+        </figure>
+
+        <div style="overflow-x: auto; margin: 24px 0;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem; border: 1px solid #e2e8f0;">
+            <thead>
+              <tr style="background-color: #f8fafc; border-bottom: 2px solid #e2e8f0;">
+                <th style="padding: 10px; text-align: left; border-right: 1px solid #e2e8f0;">サービス / API</th>
+                <th style="padding: 10px; text-align: left; border-right: 1px solid #e2e8f0;">役割</th>
+                <th style="padding: 10px; text-align: left;">選んだ理由・メリット</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; border-right: 1px solid #e2e8f0;">Azure Functions</td>
+                <td style="padding: 10px; border-right: 1px solid #e2e8f0;">タイマー自動実行（毎週土曜朝）＆データ連携</td>
+                <td style="padding: 10px;">サーバーレスで毎月100万実行まで無料、管理の手間ゼロ</td>
+              </tr>
+              <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; border-right: 1px solid #e2e8f0;">Azure Blob Storage</td>
+                <td style="padding: 10px; border-right: 1px solid #e2e8f0;">スクリーニング結果（CSV）＆キャッシュの保存</td>
+                <td style="padding: 10px;">月数GBの保存ならほぼ0円、Functionsとの連携が簡単</td>
+              </tr>
+              <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; border-right: 1px solid #e2e8f0;">J-Quants API</td>
+                <td style="padding: 10px; border-right: 1px solid #e2e8f0;">日本株の株価・財務指標・マスターデータの取得</td>
+                <td style="padding: 10px;">個人で扱える信頼性の高い全上場銘柄の株価・財務データ</td>
+              </tr>
+              <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; border-right: 1px solid #e2e8f0;">EDINET API</td>
+                <td style="padding: 10px; border-right: 1px solid #e2e8f0;">有価証券報告書等の本文（一次情報）テキスト取得</td>
+                <td style="padding: 10px;">無料（オープンデータ）で企業の生の声・文章を取得可能</td>
+              </tr>
+              <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; border-right: 1px solid #e2e8f0;">Google Gemini API</td>
+                <td style="padding: 10px; border-right: 1px solid #e2e8f0;">報告書テキストの読み込み＆定性評価（採点）</td>
+                <td style="padding: 10px;">長い報告書を瞬時に読解し、かつAPI利用料が極めて安価</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px; font-weight: bold; border-right: 1px solid #e2e8f0;">LINE / Gmail</td>
+                <td style="padding: 10px; border-right: 1px solid #e2e8f0;">厳選された評価結果の自動通知</td>
+                <td style="padding: 10px;">スマホでいつでも手軽にレポートを確認できる</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>2. 工夫したポイント</h2>
+        <h3>「万年割安株（バリュートラップ）」を数値で弾く</h3>
+        <p>単に「低PBR・低PER」という条件だけで機械的に抽出すると、業績がじり貧のまま安く放置されている銘柄が多く混ざってしまいます。そこで、まずは定量スクリーニングの段階で次の条件を厳格に設定しました。</p>
+        <ul>
+          <li><strong>財務の安全性：</strong>自己資本比率 50%以上、ネットキャッシュ比率（現金等から負債を引いた余力）が一定水準以上</li>
+          <li><strong>稼ぐ力：</strong>営業キャッシュフローがプラスであること</li>
+          <li><strong>流動性：</strong>極端な小型株を避けるため、時価総額・売買代金に下限を設定</li>
+        </ul>
+
+        <h3>有価証券報告書（一次情報）をGeminiに読ませる</h3>
+        <p>定量条件を通過した上位銘柄については、EDINET API から最新の有価証券報告書や半期報告書を取得し、その中の「事業の内容」「対処すべき課題」「配当政策」「事業等のリスク」などの原文テキストを抽出して Gemini に渡しています。</p>
+        <p>数値データだけでは見えにくい「事業の強み（モート）」や「株主還元・資本効率への姿勢」まで一次情報ベースで採点できるようにした点がポイントです。</p>
+
+        <div class="tip-box">
+          <strong>【設計のコツ】計算はPython、読解はAIに任せる！</strong><br>
+          PBRやネットキャッシュ比率などの厳密な数値計算はすべて Python（pandas）側で処理し、Gemini には「開示書類の文章を読んで定性評価し、決まったJSON形式で返すこと」だけに役割を絞っています。これによりハルシネーション（数値の計算ミス）を防ぎ、処理も安定します。
+        </div>
+
+        <h2>3. クラウド化して良かったこと</h2>
+        <p>無料枠のAPIは、夜間のアクセス集中時間帯に一時的な混雑エラー（503）が出たり、1分あたりのリクエスト制限（429）に引っかかったりすることがあります。</p>
+        <p>そこで、Azure Blob Storage に過去データを差分蓄積して API 呼び出し回数を最小限に抑えつつ、<strong>Azure Functions のタイマー実行で毎週土曜日の早朝（サーバーが空いている時間帯）に自動起動</strong>する仕組みにしました。これにより、PCをつけっぱなしにしなくても毎週安定してレポートが届くようになりました。</p>
+
+        <h2>おわりに</h2>
+        <p>一度パイプラインを組んでしまえば、あとは毎週届くレポートを眺めて気になる企業だけを深掘りすればよいので、銘柄探しの時間が大幅に減りました。今後は、各APIをつなぐときにハマったポイントや具体的な実装コードも少しずつまとめていく予定です。</p>
+
+        <hr style="margin: 32px 0; border: none; border-top: 1px solid var(--border);">
+        <p style="font-size: 0.9rem; color: var(--sub);">※本記事は個人で構築したシステムの技術メモであり、特定の銘柄の売買や投資判断を推奨するものではありません。投資に関する最終決定はご自身の判断と責任で行ってください。</p>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    &copy; 2026 FreeCloudNote — Hosted on Azure Static Web Apps (Free) | <a href="/privacy.html" style="color: inherit;">プライバシーポリシー・免責事項</a> | <a href="https://docs.google.com/forms/d/e/1FAIpQLSfYIn7Ov0vkzz-fT6utMdoxbFi4cHbXHpj00FyrCpbPrV1JTw/viewform?usp=header" target="_blank" rel="noopener noreferrer" style="color: inherit;">お問い合わせ</a>
+  </footer>
+
+</body>
+</html>
