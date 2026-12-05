@@ -3,17 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FreeCloudNote｜投資（NISA・iDeCo等）とマイクロソフトのクラウド学割（Azure）・Google AI（Gemini）の開発ノート</title>
-  <meta name="description" content="投資（NISA・iDeCo等）の工夫と、マイクロソフトの学生向けクラウド特典（Azure）やGoogleのAI（Gemini）、0円ブログの作り方・自動化開発の記録をまとめています。">
+  <title>FreeCloudNote｜クラウド・AI活用と個人開発の記録</title>
+  <meta name="description" content="社会人学生として学びながら、Google AI Plus や Azure for Students などを活用したクラウド・AI実験や開発の記録をまとめています。">
   <link rel="canonical" href="https://freecloudnote.com/">
-  <meta property="og:title" content="FreeCloudNote｜投資（NISA・iDeCo等）とマイクロソフトのクラウド学割（Azure）・Google AI（Gemini）の開発ノート">
-  <meta property="og:description" content="投資（NISA・iDeCo等）の活用メモと、マイクロソフトのクラウド学割（Azure）・Google AI（Gemini）・0円ブログ開発の記録。初心者でも試しやすい工夫を発信しています。">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://freecloudnote.com/">
-  <meta property="og:image" content="https://freecloudnote.com/images/header-banner.jpg">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="/style.css">
   <link rel="icon" href="/my-blog_favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
@@ -25,50 +19,27 @@
       background-color: #fafafa;
     }
     header.site-header {
-      position: static;
       background: #fff;
       border: 1px solid #e5e7eb;
       border-radius: 12px;
-      padding: 0;
+      padding: 24px 20px;
       margin-bottom: 24px;
-      overflow: hidden;
     }
-    .site-banner {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    .site-header-body {
-      padding: 16px 20px;
-    }
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
+    .site-title {
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+      line-height: 1.35;
+      color: #111827;
     }
     .site-desc {
       margin: 0;
       font-size: 0.95rem;
       color: #4b5563;
     }
-    .section-head {
-      margin: 0 0 14px;
-    }
     h2.section-title {
-      margin: 0 0 4px;
+      margin: 0 0 14px;
       font-size: 1.15rem;
       color: #111827;
-    }
-    .section-sub {
-      margin: 0;
-      font-size: 0.88rem;
-      color: #6b7280;
     }
     .post-list {
       display: flex;
@@ -114,23 +85,17 @@
 </head>
 <body>
   <header class="site-header">
-    <h1 class="sr-only">FreeCloudNote｜投資（NISA・iDeCo等）とマイクロソフトのクラウド学割（Azure）・Google AI（Gemini）の開発ノート</h1>
-    <img class="site-banner" src="/images/header-banner.jpg" alt="FreeCloudNote - Cloud・AI・Development Log">
-    <div class="site-header-body">
-      <p class="site-desc">社会人学生の記録として、投資（NISA・iDeCo等）の工夫と、マイクロソフトの学生向けクラウド特典（Azure）やGoogleのAI（Gemini）、独自ドメインを使った0円ブログの作り方・自動化メモをまとめています。</p>
-    </div>
+    <h1 class="site-title">FreeCloudNote</h1>
+    <p class="site-desc">社会人学生として学びながら、Google AI Plus や Azure for Students などを活用したクラウド・AI実験や開発の記録をまとめています。</p>
   </header>
 
   <main>
-    <div class="section-head">
-      <h2 class="section-title">記事一覧：投資（NISA・iDeCo等）とクラウド学割［Azure］・Google AI［Gemini］・0円ブログ</h2>
-      <p class="section-sub">NISAやiDeCo等を活かした資産形成の工夫、マイクロソフトの学生向け特典（Azure）やGoogleのAI（Gemini）、0円ブログ構築や株スクリーニング自動化の記録を掲載しています。</p>
-    </div>
+    <h2 class="section-title">記事一覧</h2>
     <div class="post-list">
       <article class="post-card">
-        <p class="post-date">2026-12-04 ・ 投資・AI自動化</p>
-        <h3><a href="/posts/2026-12-04-azure-gemini-stock-screener.html">維持費ほぼ0円！Azure Functions × Gemini API で「日本株の自動スクリーニング基盤」を作った話</a></h3>
-        <p class="post-summary">NISAの成長投資枠や長期の個別株探しにも活かせるよう、Azure FunctionsとGemini API、J-Quants・EDINET APIを組み合わせて割安・高財務銘柄を自動抽出する仕組みをまとめました。</p>
+        <p class="post-date">2026-12-05 ・ Azure・自動化</p>
+        <h3><a href="/posts/2026-12-05-azure-functions-timer-free.html">【初心者向け】Azure Functionsを定期実行（タイマー）で動かす基本と無料枠の注意点</a></h3>
+        <p class="post-summary">PCを切ったままPythonを自動実行できるAzure Functionsタイマーの基本、6桁CronやUTC時差のハマりポイント、無料枠で安全に運用するコツを図解付きでまとめました。</p>
       </article>
 
       <article class="post-card">
@@ -148,13 +113,13 @@
       <article class="post-card">
         <p class="post-date">2026-12-03 ・ Azure / クラウド活用</p>
         <h3><a href="/posts/2026-12-03-azure-for-students-guide.html">Azure for Students の活用ガイド</a></h3>
-        <p class="post-summary">クレカ不要・学割特典を使ったクラウド開発・実験環境の作り方や0円運用のコツ。</p>
+        <p class="post-summary">学生向け特典を使ったクラウド開発・実験環境の作り方や活用メモ。</p>
       </article>
 
       <article class="post-card">
         <p class="post-date">2026-12-03 ・ Azure / 体験記</p>
         <h3><a href="/posts/2026-12-03-azure-student-blog.html">Azure 学割で始めるクラウド活用記録</a></h3>
-        <p class="post-summary">Azure Static Web AppsとGitHubで0円ブログを公開する手順と、リージョン制限エラーの回避法。</p>
+        <p class="post-summary">実際に使ってみた感想や、つまずきやすいポイントのまとめ。</p>
       </article>
 
       <article class="post-card">
