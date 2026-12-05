@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>【初心者向け】Azure Functionsを定期実行（タイマー）で動かす基本と無料枠の注意点 | FreeCloudNote</title>
+  <meta name="description" content="PCの電源を切ったままPythonスクリプトを自動実行できるAzure Functionsのタイマートリガーの基本、UTCと日本時間の時差や6桁Cronの罠、無料枠で安全に運用する注意点を解説します。">
+  <link rel="canonical" href="https://freecloudnote.com/posts/2026-12-05-azure-functions-timer-free.html">
+  <link rel="icon" href="/my-blog_favicon.svg" type="image/svg+xml">
+  <meta property="og:title" content="【初心者向け】Azure Functionsを定期実行（タイマー）で動かす基本と無料枠の注意点">
+  <meta property="og:description" content="Pythonの定期実行をクラウド化するAzure Functionsタイマーの基本と、ハマりやすいUTC時差・無料枠の注意点を実体験ベースで解説。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://freecloudnote.com/posts/2026-12-05-azure-functions-timer-free.html">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a class="site-title" href="/">Free<span>Cloud</span>Note</a>
+      <nav>
+        <a href="/">記事一覧</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-wrap">
+      <a class="back-link" href="/">← 記事一覧に戻る</a>
+      <div class="post-meta">
+        <time datetime="2026-12-05">2026-12-05</time>
+        <span class="tag">Azure・自動化</span>
+      </div>
+      <h1>【初心者向け】Azure Functionsを定期実行（タイマー）で動かす基本と無料枠の注意点</h1>
+
+      <div class="article-body">
+        <p>「毎日決まった時間にニュースを集めたい」「毎週レポートをメールやLINEに自動送信したい」と思ったとき、自分のパソコンをつけっぱなしにするのは電気代も手間もかかります。</p>
+        <p>そんなときに便利なのが、Microsoftのサーバーレス実行環境 <strong>Azure Functions</strong> の「タイマートリガー（定期実行）」です。私自身も週次のデータ収集やブログネタ通知ボットを Python で動かしていますが、最初のうちは<strong>時間指定の罠</strong>や<strong>課金の仕組み</strong>でつまずきやすいポイントがいくつかありました。</p>
+
+        <figure style="margin: 24px 0; text-align: center;">
+          <img src="/assets/azure-functions-timer-diagram.png" alt="Azure Functionsの定期実行と注意点の図解（PCオフでも動く、Cronは6桁で秒・分・時・日・月・曜日、UTCは9時間差、手動テスト、無料枠使いすぎ注意）" style="width: 100%; max-width: 760px; height: auto; border-radius: 12px; border: 1px solid #e2e8f0;">
+          <figcaption style="margin-top: 8px; font-size: 0.85rem; color: #64748b;">Azure Functionsの定期実行で押さえておきたいポイントまとめ</figcaption>
+        </figure>
+
+        <p>この記事では、Azure Functions で定期実行を組む基本の流れと、無料枠の範囲内で安全に運用するための注意点を初心者向けにまとめます。</p>
+
+        <h2>1. Azure Functions のタイマー実行とは？</h2>
+        <p>Azure Functions は、サーバーを自分で管理しなくても、書いたコード（Python など）を必要なタイミングだけ動かしてくれる仕組みです。その中でも<strong>タイマートリガー</strong>を使うと、「毎日朝7時」「毎週金曜17時」のようにスケジュールどおり自動で処理を実行できます。</p>
+        <ul>
+          <li><strong>PCの電源がオフでも動く：</strong>クラウド上で動くため、寝ている間や外出中でも自動で完了します。</li>
+          <li><strong>動かした分だけカウントされる：</strong>従量課金プランを選べば、待機しているだけの時間は実行コストがかかりません。</li>
+          <li><strong>1つのアプリに複数ボットを同居できる：</strong>たとえば「毎週金曜の通知」と「毎週土曜の集計」を1つの関数アプリにまとめて管理できます。</li>
+        </ul>
+
+        <h2>2. Python での基本コードと「手動テスト用URL」のコツ</h2>
+        <p>Python（v2プログラミングモデル）では、<code>function_app.py</code> にデコレータを書くだけでタイマー実行を定義できます。実際に運用してみて便利だったのは、<strong>タイマー関数とあわせて手動テスト用の HTTP トリガーも並べておくこと</strong>です。</p>
+
+<pre style="background: #0f172a; color: #f8fafc; padding: 16px; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; line-height: 1.6;"><code>import logging
+import azure.functions as func
+
+app = func.FunctionApp()
+
+def run_my_job() -> str:
+    # ここに定期実行したい処理（データ取得・通知など）を書く
+    return "処理が完了しました"
+
+# 1. タイマーで自動実行（例：毎週金曜 17:00 JST = 金曜 08:00 UTC）
+@app.timer_trigger(schedule="0 0 8 * * 5", arg_name="myTimer", run_on_startup=False)
+def weekly_job(myTimer: func.TimerRequest) -> None:
+    result = run_my_job()
+    logging.info(result)
+
+# 2. 動作確認用の手動トリガー（ブラウザ等から即実行できる）
+@app.route(route="run_now", auth_level=func.AuthLevel.FUNCTION)
+def run_now(req: func.HttpRequest) -> func.HttpResponse:
+    result = run_my_job()
+    return func.HttpResponse(result, status_code=200, mimetype="text/plain; charset=utf-8")
+</code></pre>
+
+        <p>タイマーだけだと「次の実行時刻まで待たないと動作確認できない」となりがちですが、本体処理を <code>run_my_job()</code> のように分けて手動トリガーからも呼べるようにしておくと、デプロイ直後のテストが一気にラクになります。</p>
+        <p>※外部から勝手に実行されないよう、手動トリガーの <code>auth_level</code> は <code>FUNCTION</code>（関数キー必須）にしておくか、テストが終わったら外しておくと安心です。</p>
+
+        <h2>3. 初心者が必ずハマる「スケジュール指定」の2つの罠</h2>
+        <p>タイマー実行で一番つまずきやすいのが、<code>schedule="..."</code> の書き方です。次の2点だけ先に押さえておけば失敗を防げます。</p>
+
+        <div class="callout">
+          <strong>罠1：Azure Functions の Cron は「6桁（秒から始まる）」</strong><br>
+          Linux などの一般的な Cron は「分・時・日・月・曜日」の5桁ですが、Azure Functions は先頭に<strong>「秒」</strong>が入る6桁（<code>{秒} {分} {時} {日} {月} {曜日}</code>）です。5桁で書くとエラーになります。
+        </div>
+
+        <div class="callout">
+          <strong>罠2：初期設定は「UTC（世界標準時）」なので9時間ズレる</strong><br>
+          日本時間（JST）は UTC より9時間進んでいます。たとえば「毎週土曜の朝7時（JST）」に動かしたい場合、UTC では前日の<strong>金曜 22:00</strong>になるため、曜日までズレる点に注意が必要です。
+        </div>
+
+        <div style="overflow-x: auto; margin: 20px 0;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem; border: 1px solid #e2e8f0;">
+            <thead>
+              <tr style="background-color: #f8fafc; border-bottom: 2px solid #e2e8f0;">
+                <th style="padding: 10px; text-align: left; border-right: 1px solid #e2e8f0;">動かしたいタイミング（日本時間）</th>
+                <th style="padding: 10px; text-align: left; border-right: 1px solid #e2e8f0;">UTC換算</th>
+                <th style="padding: 10px; text-align: left;">schedule 指定例</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; border-right: 1px solid #e2e8f0;">毎日 18:00</td>
+                <td style="padding: 10px; border-right: 1px solid #e2e8f0;">毎日 09:00</td>
+                <td style="padding: 10px;"><code>0 0 9 * * *</code></td>
+              </tr>
+              <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; border-right: 1px solid #e2e8f0;">毎週金曜 17:00</td>
+                <td style="padding: 10px; border-right: 1px solid #e2e8f0;">毎週金曜 08:00</td>
+                <td style="padding: 10px;"><code>0 0 8 * * 5</code></td>
+              </tr>
+              <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; border-right: 1px solid #e2e8f0;">毎週土曜 07:00</td>
+                <td style="padding: 10px; border-right: 1px solid #e2e8f0;">毎週金曜 22:00</td>
+                <td style="padding: 10px;"><code>0 0 22 * * 5</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>また、APIキーやメールのパスワードはコードに直書きせず、Azureポータルの「設定」→「環境変数」に登録して <code>os.environ.get("KEY_NAME")</code> で読み込むのが基本です。コードができたら、ローカルから <code>func azure functionapp publish &lt;アプリ名&gt; --python</code> でアップロードすれば稼働が始まります。</p>
+
+        <h2>4. 無料枠で運用するときの注意点4つ</h2>
+        <p>Azure Functions の従量課金プランには毎月の無料枠（実行回数や実行時間の無料グラント）が用意されており、1日1回や週1回の個人ボットであれば実行コスト自体はほぼ無料枠に収まります。ただし、次の4点だけは知っておくと安心です。</p>
+
+        <ol>
+          <li><strong>付随するストレージにわずかな費用がかかることがある：</strong>Azure Functions を動かすには、裏側で Azure Storage アカウントが必要です。個人規模なら月数円〜数十円程度とごくわずかですが、「完全に0円固定」ではなくストレージのトランザクション料が少し発生する場合があります（Azure for Students ならクレジット内で吸収できます）。</li>
+          <li><strong>高頻度タイマーや無限ループに注意：</strong>テスト中に <code>*/5 * * * * *</code>（5秒ごと）のような短い間隔を設定したまま放置すると、実行回数や外部APIの制限を一気に消費してしまいます。慣れるまでは「1日1回」「週1回」など長めの間隔にして、<code>run_on_startup=False</code> にしておくのが安全です。</li>
+          <li><strong>タイムアウト上限を意識する：</strong>従量課金プランは1回の実行時間に上限（既定で5分、最大10分など）があります。大量のデータ取得やAI分析を1回で終わらせようとすると途中で切れることがあるため、処理件数を絞る・途中結果を Blob Storage に保存するといった工夫が効きます。</li>
+          <li><strong>予算アラートを先に入れておく：</strong>Azure の「コスト管理（Cost Management）」で「月◯ドルを超えたらメール通知」という予算アラートを最初に設定しておくと、うっかりミスにもすぐ気づけます。</li>
+        </ol>
+
+        <h2>おわりに</h2>
+        <p>自分のPCの中だけで動いていた Python スクリプトが、クラウド上で毎週決まった時間に自動実行されるようになると、個人開発の楽しさが一段上がります。</p>
+        <p>「6桁Cron」「UTCの9時間差」「長めの間隔＋手動テスト用ルート」の3つを押さえておけば、初心者でもスムーズに動かせるので、まずはシンプルな定期通知ボットなどから気軽に試してみてください。</p>
+
+        <hr style="margin: 32px 0; border: none; border-top: 1px solid #e2e8f0;">
+        <p style="font-size: 0.88rem; color: #64748b;">※本記事は個人の学習・運用メモです。Azure Functions の料金体系・無料枠の条件・ポータル画面の表示はアップデートで変更されることがあるため、利用時は必ず Microsoft 公式ドキュメントもご確認ください。</p>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    &copy; 2026 FreeCloudNote — Hosted on Azure Static Web Apps (Free) | <a href="/privacy.html" style="color: inherit;">プライバシーポリシー・免責事項</a> | <a href="https://docs.google.com/forms/d/e/1FAIpQLSfYIn7Ov0vkzz-fT6utMdoxbFi4cHbXHpj00FyrCpbPrV1JTw/viewform?usp=header" target="_blank" rel="noopener noreferrer" style="color: inherit;">お問い合わせ</a>
+  </footer>
+
+</body>
+</html>
