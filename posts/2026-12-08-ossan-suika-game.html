@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>【遊べる記事】おじさんの休日・進化ゲーム（おっさんスイカ）を作ってみた | FreeCloudNote</title>
+  <meta name="description" content="外部ゲームエンジンなし、HTMLとJavaScriptだけで作ったスイカゲーム風マージパズル「おじさんの休日・進化ゲーム（おっさんスイカ）」。朝刊のチラシから始まり、極楽の昼寝クッションを目指そう！">
+  <link rel="canonical" href="https://freecloudnote.com/posts/2026-12-08-ossan-suika-game.html">
+  <meta property="og:title" content="【遊べる記事】おじさんの休日・進化ゲーム（おっさんスイカ）">
+  <meta property="og:description" content="朝刊のチラシ→缶コーヒー→立ち食いそば→生ビール→締めラーメン→極楽昼寝クッションへ進化するブラウザパズル！スマホ・PCでそのまま遊べます。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://freecloudnote.com/posts/2026-12-08-ossan-suika-game.html">
+  <meta property="og:image" content="https://freecloudnote.com/images/header-banner.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/my-blog_favicon.svg" type="image/svg+xml">
+  <style>
+    .game-container {
+      background: #fffbeb;
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      padding: 16px;
+      margin: 20px 0 28px;
+      text-align: center;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .game-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: 380px;
+      margin: 0 auto 10px;
+      background: #ffffff;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+    .hud-box {
+      text-align: left;
+      line-height: 1.3;
+    }
+    .hud-label {
+      font-size: 0.72rem;
+      color: #78716c;
+      font-weight: 700;
+    }
+    .hud-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #b45309;
+    }
+    .next-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fef3c7;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #92400e;
+    }
+    .game-controls {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .g-btn {
+      background: #ffffff;
+      border: 1px solid #d97706;
+      color: #b45309;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .g-btn:hover {
+      background: #fef3c7;
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+    #ossanCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: linear-gradient(180deg, #fffdf7 0%, #fef3c7 100%);
+      border: 3px solid #92400e;
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      touch-action: none;
+      cursor: pointer;
+    }
+    .game-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.82);
+      color: #fff;
+      border-radius: 0 0 10px 10px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 5;
+    }
+    .game-overlay.show {
+      display: flex;
+    }
+    .game-overlay h3 {
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+      color: #fcd34d;
+    }
+    .game-overlay p {
+      margin: 0 0 16px;
+      font-size: 0.95rem;
+      color: #f5f5f4;
+    }
+    .overlay-btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn-primary {
+      background: #f59e0b;
+      color: #1c1917;
+      border: none;
+      font-weight: 800;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .btn-x {
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #475569;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.88rem;
+    }
+    .evo-chart {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      margin-top: 16px;
+      text-align: left;
+      font-size: 0.82rem;
+    }
+    .evo-item {
+      background: #fff;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a class="site-title" href="/">Free<span>Cloud</span>Note</a>
+      <nav>
+        <a href="/">記事一覧</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-wrap">
+      <a class="back-link" href="/">← 記事一覧に戻る</a>
+      <div class="post-meta">
+        <time datetime="2026-12-08">2026-12-08</time>
+        <span class="tag">ミニゲーム・JavaScript</span>
+      </div>
+      <h1>【遊べる記事】おじさんの休日・進化ゲーム（仮：おっさんスイカ）を作ってみた</h1>
+
+      <div class="article-body">
+        <p>静的サイト（Azure Static Web Apps / GitHub Pages）の実験ネタとして、外部のゲームエンジンを一切使わず<strong>HTMLとJavaScript（Canvas）1枚だけ</strong>で動くスイカゲーム風の落ち物パズルを作りました。</p>
+        <p>同じアイテム同士をくっつけて進化させ、<strong>「朝刊のチラシ」から最終形態「特大・休日の昼寝クッション（極楽モード）」</strong>を目指してください！スマホでもPCでもそのまま遊べます。</p>
+
+        <div class="game-container">
+          <div class="game-hud">
+            <div class="hud-box">
+              <div class="hud-label">SCORE</div>
+              <div class="hud-val" id="scoreVal">0</div>
+            </div>
+            <div class="hud-box">
+              <div class="hud-label">BEST</div>
+              <div class="hud-val" id="bestVal">0</div>
+            </div>
+            <div class="next-box">
+              <span>NEXT:</span>
+              <span id="nextEmoji" style="font-size: 1.3rem;">📰</span>
+              <span id="nextName">朝刊チラシ</span>
+            </div>
+          </div>
+
+          <div class="game-controls">
+            <button type="button" class="g-btn" id="soundBtn">🔊 効果音: ON</button>
+            <button type="button" class="g-btn" id="resetBtn">🔄 最初からやり直す</button>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="ossanCanvas" width="380" height="520"></canvas>
+            <div class="game-overlay" id="gameOverOverlay">
+              <h3>💤 休日終了（ゲームオーバー）</h3>
+              <p id="finalScoreText">スコア: 0 点</p>
+              <div class="overlay-btns">
+                <button type="button" class="btn-primary" id="retryBtn">もう1回休日を過ごす</button>
+                <a class="btn-x" id="shareXBtn" href="#" target="_blank" rel="noopener noreferrer">Xで結果をポスト</a>
+              </div>
+            </div>
+          </div>
+
+          <p style="font-size: 0.82rem; color: #78716c; margin: 10px 0 4px;">操作方法：左右に指・マウスを動かして位置を決め、離す（クリック）と落下します。上の赤い点線を越えて溢れると休日終了です。</p>
+
+          <div class="evo-chart" id="evoChart"></div>
+        </div>
+
+        <h2>仕組みメモ：静的ブログにブラウザゲームを載せるメリット</h2>
+        <ul>
+          <li><strong>サーバー維持費ゼロのまま公開できる：</strong>物理演算（重力・反発・円同士の衝突判定と合体処理）と効果音生成（Web Audio API）がすべてブラウザ側で完結するため、バックエンドサーバーが不要です。</li>
+          <li><strong>画像素材ゼロでも絵文字＋Canvas描画で軽量：</strong>10段階のアイテムをすべてHTML5 Canvasの円描画と絵文字・ラベルで表現しているため、通信量が極めて軽くスマホ回線でも一瞬で起動します。</li>
+        </ul>
+
+        <hr style="margin: 32px 0; border: none; border-top: 1px solid var(--border);">
+        <p style="font-size: 0.9rem; color: var(--sub);">※ハイスコアはお使いのブラウザ（localStorage）内にのみ保存されます。</p>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    &copy; 2026 FreeCloudNote — Hosted on Azure Static Web Apps (Free) | <a href="/privacy.html" style="color: inherit;">プライバシーポリシー・免責事項</a> | <a href="https://docs.google.com/forms/d/e/1FAIpQLSfYIn7Ov0vkzz-fT6utMdoxbFi4cHbXHpj00FyrCpbPrV1JTw/viewform?usp=header" target="_blank" rel="noopener noreferrer" style="color: inherit;">お問い合わせ</a>
+  </footer>
+
+  <script>
+    (() => {
+      const ITEMS = [
+        { level: 0, name: "朝刊チラシ", short: "チラシ", emoji: "📰", r: 17, color: "#f1f5f9", border: "#64748b", score: 2, voice: "特売チェック！" },
+        { level: 1, name: "缶コーヒー(微糖)", short: "缶コーヒー", emoji: "🥫", r: 23, color: "#e0f2fe", border: "#0284c7", score: 4, voice: "朝の一服…" },
+        { level: 2, name: "競馬新聞と赤ペン", short: "競馬新聞", emoji: "🏇", r: 29, color: "#dcfce7", border: "#16a34a", score: 8, voice: "本命は鉄板！" },
+        { level: 3, name: "立ち食いそば", short: "立ち食いそば", emoji: "🥢", r: 36, color: "#fef3c7", border: "#d97706", score: 16, voice: "かき揚げ追加！" },
+        { level: 4, name: "銭湯サウナハット", short: "サウナハット", emoji: "♨️", r: 44, color: "#ffedd5", border: "#ea580c", score: 32, voice: "ととのった〜！" },
+        { level: 5, name: "居酒屋の枝豆", short: "枝豆", emoji: "🫛", r: 52, color: "#ecfccb", border: "#65a30d", score: 64, voice: "とりあえず枝豆！" },
+        { level: 6, name: "生ビール中ジョッキ", short: "生ビール", emoji: "🍺", r: 62, color: "#fef08a", border: "#ca8a04", score: 128, voice: "ぷはぁ〜最高かよ！" },
+        { level: 7, name: "カラオケのデンモク", short: "デンモク", emoji: "🎤", r: 73, color: "#f3e8ff", border: "#9333ea", score: 256, voice: "懐メロ熱唱！" },
+        { level: 8, name: "締めの背脂ラーメン", short: "背脂ラーメン", emoji: "🍜", r: 85, color: "#fee2e2", border: "#dc2626", score: 512, voice: "背徳の深夜メシ！" },
+        { level: 9, name: "極楽・昼寝クッション", short: "昼寝クッション", emoji: "🛋️", r: 99, color: "#fce7f3", border: "#db2777", score: 1024, voice: "極楽モード突入！明日も休みだ！" }
+      ];
+
+      // 進化表の描画
+      const evoChart = document.getElementById("evoChart");
+      ITEMS.forEach((it, idx) => {
+        const div = document.createElement("div");
+        div.className = "evo-item";
+        div.innerHTML = `<span style="font-size:1.2rem;">${it.emoji}</span><span><strong>${idx + 1}.</strong> ${it.name}</span>`;
+        evoChart.appendChild(div);
+      });
+
+      const canvas = document.getElementById("ossanCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+      const DANGER_Y = 82;
+
+      const scoreEl = document.getElementById("scoreVal");
+      const bestEl = document.getElementById("bestVal");
+      const nextEmojiEl = document.getElementById("nextEmoji");
+      const nextNameEl = document.getElementById("nextName");
+      const overlay = document.getElementById("gameOverOverlay");
+      const finalScoreText = document.getElementById("finalScoreText");
+      const shareXBtn = document.getElementById("shareXBtn");
+      const soundBtn = document.getElementById("soundBtn");
+
+      let balls = [];
+      let popups = [];
+      let score = 0;
+      let bestScore = Number(localStorage.getItem("ossan_suika_best") || 0);
+      bestEl.textContent = bestScore;
+
+      let currentLevel = 0;
+      let nextLevel = 1;
+      let dropX = W / 2;
+      let canDrop = true;
+      let dropCooldown = 0;
+      let gameOver = false;
+      let soundOn = true;
+
+      // 簡易Web Audio効果音
+      let audioCtx = null;
+      function playTone(freq, type = "sine", duration = 0.12, slide = 1.3) {
+        if (!soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(freq * slide, audioCtx.currentTime + duration);
+          gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      soundBtn.addEventListener("click", () => {
+        soundOn = !soundOn;
+        soundBtn.textContent = soundOn ? "🔊 効果音: ON" : "🔇 効果音: OFF";
+      });
+
+      function randDropLevel() {
+        return Math.floor(Math.random() * 5); // 0〜4（チラシ〜サウナハット）が落下候補
+      }
+
+      function updateNextUI() {
+        const it = ITEMS[nextLevel];
+        nextEmojiEl.textContent = it.emoji;
+        nextNameEl.textContent = it.short;
+      }
+
+      function resetGame() {
+        balls = [];
+        popups = [];
+        score = 0;
+        scoreEl.textContent = "0";
+        currentLevel = randDropLevel();
+        nextLevel = randDropLevel();
+        updateNextUI();
+        dropX = W / 2;
+        canDrop = true;
+        dropCooldown = 0;
+        gameOver = false;
+        overlay.classList.remove("show");
+      }
+
+      document.getElementById("resetBtn").addEventListener("click", resetGame);
+      document.getElementById("retryBtn").addEventListener("click", resetGame);
+
+      function clampDropX(x) {
+        const r = ITEMS[currentLevel].r;
+        return Math.max(r + 6, Math.min(W - r - 6, x));
+      }
+
+      function getCanvasX(clientX) {
+        const rect = canvas.getBoundingClientRect();
+        return ((clientX - rect.left) / rect.width) * W;
+      }
+
+      function dropBall() {
+        if (gameOver || !canDrop) return;
+        const it = ITEMS[currentLevel];
+        balls.push({
+          x: clampDropX(dropX),
+          y: 44,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: 1.5,
+          r: it.r,
+          level: currentLevel,
+          merged: false,
+          dangerFrames: 0
+        });
+        playTone(260, "triangle", 0.09, 0.7);
+        currentLevel = nextLevel;
+        nextLevel = randDropLevel();
+        updateNextUI();
+        dropX = clampDropX(dropX);
+        canDrop = false;
+        dropCooldown = 28; // 約0.45秒の連打防止
+      }
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (gameOver) return;
+        dropX = clampDropX(getCanvasX(e.clientX));
+      });
+      canvas.addEventListener("pointerdown", (e) => {
+        if (gameOver) return;
+        dropX = clampDropX(getCanvasX(e.clientX));
+      });
+      canvas.addEventListener("pointerup", (e) => {
+        if (gameOver) return;
+        dropX = clampDropX(getCanvasX(e.clientX));
+        dropBall();
+      });
+
+      function addScore(pts) {
+        score += pts;
+        scoreEl.textContent = score;
+        if (score > bestScore) {
+          bestScore = score;
+          bestEl.textContent = bestScore;
+          localStorage.setItem("ossan_suika_best", String(bestScore));
+        }
+      }
+
+      function triggerGameOver() {
+        if (gameOver) return;
+        gameOver = true;
+        playTone(180, "sawtooth", 0.35, 0.4);
+        finalScoreText.textContent = `今回の休日スコア: ${score} 点（BEST: ${bestScore} 点）`;
+        const tweetText = encodeURIComponent(`「おじさんの休日・進化ゲーム（おっさんスイカ）」で ${score} 点獲得しました！🍺🍜🛋️\nhttps://freecloudnote.com/posts/2026-12-08-ossan-suika-game.html\n#おっさんスイカ #ブラウザゲーム`);
+        shareXBtn.href = `https://x.com/intent/tweet?text=${tweetText}`;
+        overlay.classList.add("show");
+      }
+
+      function stepPhysics() {
+        if (!canDrop) {
+          dropCooldown--;
+          if (dropCooldown <= 0) canDrop = true;
+        }
+
+        const gravity = 0.36;
+        const damping = 0.985;
+        const bounce = 0.22;
+
+        // 移動と壁衝突
+        for (const b of balls) {
+          b.vy += gravity;
+          b.vx *= damping;
+          b.vy *= damping;
+          b.x += b.vx;
+          b.y += b.vy;
+
+          if (b.x - b.r < 0) {
+            b.x = b.r;
+            b.vx = Math.abs(b.vx) * bounce;
+          } else if (b.x + b.r > W) {
+            b.x = W - b.r;
+            b.vx = -Math.abs(b.vx) * bounce;
+          }
+          if (b.y + b.r > H) {
+            b.y = H - b.r;
+            b.vy = -Math.abs(b.vy) * bounce;
+            b.vx *= 0.92;
+          }
+        }
+
+        // 反復ソルバー（重なり解消と合体）
+        const newBalls = [];
+        for (let iter = 0; iter < 4; iter++) {
+          for (let i = 0; i < balls.length; i++) {
+            const a = balls[i];
+            if (a.merged) continue;
+            for (let j = i + 1; j < balls.length; j++) {
+              const b = balls[j];
+              if (b.merged) continue;
+
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const dist = Math.hypot(dx, dy);
+              const minDist = a.r + b.r;
+
+              if (dist < minDist && dist > 0.0001) {
+                // 同じレベルなら合体進化
+                if (a.level === b.level) {
+                  a.merged = true;
+                  b.merged = true;
+                  const mx = (a.x + b.x) / 2;
+                  const my = (a.y + b.y) / 2;
+                  const nextLv = a.level + 1;
+
+                  if (nextLv < ITEMS.length) {
+                    const nextIt = ITEMS[nextLv];
+                    newBalls.push({
+                      x: Math.max(nextIt.r, Math.min(W - nextIt.r, mx)),
+                      y: Math.min(H - nextIt.r, my),
+                      vx: (a.vx + b.vx) * 0.3,
+                      vy: -1.8,
+                      r: nextIt.r,
+                      level: nextLv,
+                      merged: false,
+                      dangerFrames: 0
+                    });
+                    addScore(nextIt.score);
+                    popups.push({ x: mx, y: my - 10, text: `${nextIt.emoji} ${nextIt.voice}`, alpha: 1.0 });
+                    playTone(330 + nextLv * 55, "sine", 0.16, 1.45);
+                  } else {
+                    // 最終形態（昼寝クッション）同士が合体したら大ボーナス消滅
+                    addScore(3000);
+                    popups.push({ x: mx, y: my, text: "✨ 極楽昇天ボーナス +3000！ ✨", alpha: 1.0 });
+                    playTone(580, "triangle", 0.3, 1.6);
+                  }
+                  break;
+                } else {
+                  // 押し戻し
+                  const overlap = (minDist - dist) * 0.5;
+                  const nx = dx / dist;
+                  const ny = dy / dist;
+                  const totalMass = a.r * a.r + b.r * b.r;
+                  const ratioA = (b.r * b.r) / totalMass;
+                  const ratioB = (a.r * a.r) / totalMass;
+
+                  a.x -= nx * overlap * ratioA * 1.6;
+                  a.y -= ny * overlap * ratioA * 1.6;
+                  b.x += nx * overlap * ratioB * 1.6;
+                  b.y += ny * overlap * ratioB * 1.6;
+
+                  const rvx = b.vx - a.vx;
+                  const rvy = b.vy - a.vy;
+                  const velAlongNormal = rvx * nx + rvy * ny;
+                  if (velAlongNormal < 0) {
+                    const imp = -(1 + bounce) * velAlongNormal * 0.5;
+                    a.vx -= imp * nx * ratioA;
+                    a.vy -= imp * ny * ratioA;
+                    b.vx += imp * nx * ratioB;
+                    b.vy += imp * ny * ratioB;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        balls = balls.filter(b => !b.merged).concat(newBalls);
+
+        // ゲームオーバー判定（デッドライン超過が一定時間続いたら終了）
+        for (const b of balls) {
+          if (b.y - b.r < DANGER_Y && Math.abs(b.vy) < 1.2) {
+            b.dangerFrames++;
+            if (b.dangerFrames > 95) {
+              triggerGameOver();
+              break;
+            }
+          } else {
+            b.dangerFrames = Math.max(0, b.dangerFrames - 2);
+          }
+        }
+
+        // ポップアップ更新
+        for (const p of popups) {
+          p.y -= 0.7;
+          p.alpha -= 0.016;
+        }
+        popups = popups.filter(p => p.alpha > 0);
+      }
+
+      function drawBall(b, isPreview = false) {
+        const it = ITEMS[b.level];
+        ctx.save();
+        if (isPreview) ctx.globalAlpha = 0.75;
+
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fillStyle = it.color;
+        ctx.fill();
+        ctx.lineWidth = b.dangerFrames > 30 ? 4 : 2.5;
+        ctx.strokeStyle = b.dangerFrames > 30 ? "#ef4444" : it.border;
+        ctx.stroke();
+
+        // 絵文字
+        const emojiSize = Math.max(15, Math.floor(b.r * 0.92));
+        ctx.font = `${emojiSize}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(it.emoji, b.x, b.r >= 34 ? b.y - b.r * 0.16 : b.y + 1);
+
+        // 中サイズ以上は名前ラベルも表示
+        if (b.r >= 34) {
+          const fontSize = Math.max(9, Math.min(13, Math.floor(b.r * 0.22)));
+          ctx.font = `bold ${fontSize}px sans-serif`;
+          ctx.fillStyle = "#1c1917";
+          ctx.fillText(it.short, b.x, b.y + b.r * 0.52);
+        }
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, W, H);
+
+        // デッドライン
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(0, DANGER_Y);
+        ctx.lineTo(W, DANGER_Y);
+        ctx.strokeStyle = "rgba(220, 38, 38, 0.55)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        // 落下ガイドとプレビュー
+        if (!gameOver && canDrop) {
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(dropX, 44);
+          ctx.lineTo(dropX, H);
+          ctx.strokeStyle = "rgba(180, 83, 9, 0.25)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.restore();
+
+          drawBall({ x: dropX, y: 44, r: ITEMS[currentLevel].r, level: currentLevel, dangerFrames: 0 }, true);
+        }
+
+        for (const b of balls) {
+          drawBall(b, false);
+        }
+
+        // セリフポップアップ
+        for (const p of popups) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.font = "bold 14px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#92400e";
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 3;
+          ctx.strokeText(p.text, Math.max(85, Math.min(W - 85, p.x)), p.y);
+          ctx.fillText(p.text, Math.max(85, Math.min(W - 85, p.x)), p.y);
+          ctx.restore();
+        }
+      }
+
+      function loop() {
+        if (!gameOver) {
+          stepPhysics();
+        }
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      resetGame();
+      loop();
+    })();
+  </script>
+</body>
+</html>
