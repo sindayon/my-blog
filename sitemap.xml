@@ -51,3 +51,61 @@
     <priority>0.8</priority>
   </url>
 </urlset>
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://freecloudnote.com/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://freecloudnote.com/privacy.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://freecloudnote.com/posts/2026-12-08-ossan-suika-game.html</loc>
+    <lastmod>2026-12-08</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://freecloudnote.com/posts/2026-12-07-blob-dashboard.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://freecloudnote.com/posts/2026-12-05-azure-functions-timer-free.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://freecloudnote.com/posts/2026-12-04-azure-gemini-stock-screener.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://freecloudnote.com/posts/2026-12-03-blog-initial-setup.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://freecloudnote.com/posts/2026-12-03-gemini-student-benefits.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://freecloudnote.com/posts/2026-12-03-azure-for-students-guide.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://freecloudnote.com/posts/2026-12-03-azure-student-blog.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://freecloudnote.com/posts/2026-12-03-stock-screening-overview.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+</urlset>
