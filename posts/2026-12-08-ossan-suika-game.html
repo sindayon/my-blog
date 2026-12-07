@@ -1,697 +1,33 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>【遊べる記事】おじさんの休日・進化ゲーム（おっさんスイカ）を作ってみた | FreeCloudNote</title>
-  <meta name="description" content="外部ゲームエンジンなし、HTMLとJavaScriptだけで作ったスイカゲーム風マージパズル「おじさんの休日・進化ゲーム（おっさんスイカ）」。可愛いコミカルキャラたちを合体させて、極楽の昼寝クッションを目指そう！">
-  <link rel="canonical" href="https://freecloudnote.com/posts/2026-12-08-ossan-suika-game.html">
-  <meta property="og:title" content="【遊べる記事】おじさんの休日・進化ゲーム（おっさんスイカ）">
-  <meta property="og:description" content="朝刊チラシくん→缶コーヒー→立ち食いそば→生ビールジョッキ→極楽昼寝クッション王へ進化するコミカルブラウザパズル！スマホ・PCでそのまま遊べます。">
-  <meta property="og:type" content="article">
-  <meta property="og:url" content="https://freecloudnote.com/posts/2026-12-08-ossan-suika-game.html">
-  <meta property="og:image" content="https://freecloudnote.com/images/header-banner.jpg">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="/style.css">
-  <link rel="icon" href="/my-blog_favicon.svg" type="image/svg+xml">
-  <style>
-    .game-container {
-      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
-      border: 3px solid #f59e0b;
-      border-radius: 18px;
-      padding: 16px;
-      margin: 20px 0 28px;
-      text-align: center;
-      user-select: none;
-      -webkit-user-select: none;
-      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.14);
-    }
-    .game-hud {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      max-width: 380px;
-      margin: 0 auto 10px;
-      background: #ffffff;
-      border: 2px solid #fcd34d;
-      border-radius: 14px;
-      padding: 8px 12px;
-      font-size: 0.9rem;
-    }
-    .hud-box {
-      text-align: left;
-      line-height: 1.25;
-    }
-    .hud-label {
-      font-size: 0.7rem;
-      color: #78716c;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-    }
-    .hud-val {
-      font-size: 1.2rem;
-      font-weight: 900;
-      color: #d97706;
-    }
-    .next-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #fef3c7;
-      border: 1.5px solid #fbbf24;
-      padding: 4px 10px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 0.82rem;
-      color: #92400e;
-    }
-    #nextCanvas {
-      display: block;
-      width: 34px;
-      height: 34px;
-    }
-    .game-controls {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .g-btn {
-      background: #ffffff;
-      border: 2px solid #f59e0b;
-      color: #b45309;
-      font-weight: 800;
-      font-size: 0.8rem;
-      padding: 5px 13px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: transform 0.1s ease, background 0.15s ease;
-    }
-    .g-btn:hover {
-      background: #fef3c7;
-      transform: translateY(-1px);
-    }
-    .canvas-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 380px;
-      margin: 0 auto;
-    }
-    #ossanCanvas {
-      width: 100%;
-      height: auto;
-      display: block;
-      background: radial-gradient(circle at 50% 25%, #ffffff 0%, #fffbeb 65%, #fde68a 100%);
-      border: 4px solid #92400e;
-      border-top: none;
-      border-radius: 0 0 18px 18px;
-      touch-action: none;
-      cursor: pointer;
-      box-shadow: inset 0 -10px 18px rgba(180, 83, 9, 0.08);
-    }
-    .game-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(28, 25, 23, 0.84);
-      color: #fff;
-      border-radius: 0 0 14px 14px;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 5;
-    }
-    .game-overlay.show {
-      display: flex;
-    }
-    .game-overlay h3 {
-      margin: 0 0 8px;
-      font-size: 1.35rem;
-      color: #fcd34d;
-    }
-    .game-overlay p {
-      margin: 0 0 16px;
-      font-size: 0.95rem;
-      color: #f5f5f4;
-    }
-    .overlay-btns {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .btn-primary {
-      background: #f59e0b;
-      color: #1c1917;
-      border: none;
-      font-weight: 800;
-      padding: 10px 18px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-size: 0.92rem;
-    }
-    .btn-x {
-      background: #0f172a;
-      color: #fff;
-      border: 1px solid #475569;
-      font-weight: 700;
-      padding: 10px 16px;
-      border-radius: 999px;
-      text-decoration: none;
-      font-size: 0.88rem;
-    }
-    .evo-chart {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(152px, 1fr));
-      gap: 8px;
-      margin-top: 14px;
-      text-align: left;
-      font-size: 0.8rem;
-    }
-    .evo-item {
-      background: #fff;
-      border: 1.5px solid #fcd34d;
-      border-radius: 10px;
-      padding: 5px 8px;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-weight: 700;
-      color: #451a03;
-    }
-    .evo-item canvas {
-      flex-shrink: 0;
-    }
-  </style>
-</head>
-<body>
-
-  <header>
-    <div class="header-inner">
-      <a class="site-title" href="/">Free<span>Cloud</span>Note</a>
-      <nav>
-        <a href="/">記事一覧</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="container">
-    <article class="article-wrap">
-      <a class="back-link" href="/">← 記事一覧に戻る</a>
-      <div class="post-meta">
-        <time datetime="2026-12-08">2026-12-08</time>
-        <span class="tag">ミニゲーム・JavaScript</span>
-      </div>
-      <h1>【遊べる記事】おじさんの休日・進化ゲーム（仮：おっさんスイカ）を作ってみた</h1>
-
-      <div class="article-body">
-        <p>静的サイト（Azure Static Web Apps / GitHub Pages）の実験ネタとして、画像素材も外部ゲームエンジンも一切使わず<strong>HTML5 Canvas と JavaScript のコード描画だけ</strong>でオリジナルキャラを描き起こしたスイカゲーム風パズルを作りました。</p>
-        <p>愛嬌たっぷりの休日アイテムたちを合体進化させて、<strong>「朝刊チラシくん」から最終形態「極楽・昼寝クッション王」</strong>を目指してください！スマホでもPCでもそのまま遊べます。</p>
-
-        <div class="game-container">
-          <div class="game-hud">
-            <div class="hud-box">
-              <div class="hud-label">SCORE</div>
-              <div class="hud-val" id="scoreVal">0</div>
-            </div>
-            <div class="hud-box">
-              <div class="hud-label">BEST</div>
-              <div class="hud-val" id="bestVal">0</div>
-            </div>
-            <div class="next-box">
-              <span>NEXT:</span>
-              <canvas id="nextCanvas" width="68" height="68"></canvas>
-              <span id="nextName">チラシくん</span>
-            </div>
-          </div>
-
-          <div class="game-controls">
-            <button type="button" class="g-btn" id="soundBtn">🔊 効果音: ON</button>
-            <button type="button" class="g-btn" id="resetBtn">🔄 最初からやり直す</button>
-          </div>
-
-          <div class="canvas-wrap">
-            <canvas id="ossanCanvas" width="380" height="520"></canvas>
-            <div class="game-overlay" id="gameOverOverlay">
-              <h3>💤 休日終了（ゲームオーバー）</h3>
-              <p id="finalScoreText">スコア: 0 点</p>
-              <div class="overlay-btns">
-                <button type="button" class="btn-primary" id="retryBtn">もう1回休日を過ごす</button>
-                <a class="btn-x" id="shareXBtn" href="#" target="_blank" rel="noopener noreferrer">Xで結果をポスト</a>
-              </div>
-            </div>
-          </div>
-
-          <p style="font-size: 0.82rem; color: #78716c; margin: 10px 0 4px;">操作方法：指・マウスを左右に動かして狙いを定め、離す（クリック）と落下します。上の赤い点線を越えて溢れると休日終了です。</p>
-
-          <div class="evo-chart" id="evoChart"></div>
-        </div>
-
-        <h2>こだわりポイント：コードだけで描くコミカルアニメーション</h2>
-        <ul>
-          <li><strong>10段階すべて描き下ろしのゆるキャラ仕様：</strong> ただの絵文字ではなく、枝豆の三つ子顔・生ビールジョッキの泡帽子・背脂ラーメン丼・王冠つき昼寝クッションまで、すべてベクター描画でコミカルに仕上げました。</li>
-          <li><strong>状況に合わせて表情が変化：</strong> 空中を落下している最中は「うわっ！」と目を丸くし、上の赤いラインに近づくと冷や汗をかいて焦り顔になります。</li>
-        </ul>
-
-        <hr style="margin: 32px 0; border: none; border-top: 1px solid var(--border);">
-        <p style="font-size: 0.9rem; color: var(--sub);">※ハイスコアはお使いのブラウザ（localStorage）内にのみ保存されます。</p>
-      </div>
-    </article>
-  </main>
-
-  <footer>
-    &copy; 2026 FreeCloudNote — Hosted on Azure Static Web Apps (Free) | <a href="/privacy.html" style="color: inherit;">プライバシーポリシー・免責事項</a> | <a href="https://docs.google.com/forms/d/e/1FAIpQLSfYIn7Ov0vkzz-fT6utMdoxbFi4cHbXHpj00FyrCpbPrV1JTw/viewform?usp=header" target="_blank" rel="noopener noreferrer" style="color: inherit;">お問い合わせ</a>
-  </footer>
-
-  <script>
+<script>
     (() => {
+      window.addEventListener("error", (ev) => {
+        const box = document.getElementById("evoChart");
+        if (box) {
+          box.insertAdjacentHTML(
+            "beforebegin",
+            `<p style="color:#dc2626;font-weight:bold;font-size:0.85rem;">スクリプトエラー: ${ev.message}</p>`
+          );
+        }
+      });
+
       const ITEMS = [
-        { level: 0, name: "朝刊チラシくん", short: "チラシくん", r: 18, bg: "#ffffff", stroke: "#475569", score: 2, voice: "特売だぞ〜！" },
-        { level: 1, name: "缶コーヒー(微糖)", short: "微糖缶", r: 24, bg: "#38bdf8", stroke: "#0369a1", score: 4, voice: "朝の一服♪" },
-        { level: 2, name: "競馬赤ペン新聞", short: "競馬新聞", r: 30, bg: "#86efac", stroke: "#15803d", score: 8, voice: "本命◎鉄板！" },
-        { level: 3, name: "立ち食いそば坊や", short: "立ち食いそば", r: 37, bg: "#fcd34d", stroke: "#b45309", score: 16, voice: "かき揚げドン！" },
-        { level: 4, name: "ととのいサウナ帽", short: "サウナ帽", r: 45, bg: "#fdba74", stroke: "#c2410c", score: 32, voice: "ととのった〜！" },
-        { level: 5, name: "ぷっくり枝豆トリオ", short: "枝豆トリオ", r: 54, bg: "#bef264", stroke: "#4d7c0f", score: 64, voice: "まずは枝豆！" },
-        { level: 6, name: "キンキン生ジョッキ", short: "生ビール", r: 64, bg: "#fde047", stroke: "#a16207", score: 128, voice: "ぷはぁ最高かよ！" },
-        { level: 7, name: "熱唱デンモクくん", short: "デンモク", r: 75, bg: "#d8b4fe", stroke: "#7e22ce", score: 256, voice: "懐メロ熱唱！" },
-        { level: 8, name: "背脂チャッチャ麺", short: "背脂ラーメン", r: 87, bg: "#fca5a5", stroke: "#b91c1c", score: 512, voice: "背徳の締め麺！" },
-        { level: 9, name: "極楽・昼寝クッション王", short: "昼寝クッション", r: 101, bg: "#f9a8d4", stroke: "#be185d", score: 1024, voice: "極楽モード突入！" }
+        { level: 0, name: "朝刊チラシ", short: "チラシ", emoji: "📰", r: 17, color: "#f1f5f9", border: "#64748b", score: 2, voice: "特売チェック！" },
+        { level: 1, name: "缶コーヒー(微糖)", short: "缶コーヒー", emoji: "🥫", r: 23, color: "#e0f2fe", border: "#0284c7", score: 4, voice: "朝の一服…" },
+        { level: 2, name: "競馬新聞と赤ペン", short: "競馬新聞", emoji: "🏇", r: 29, color: "#dcfce7", border: "#16a34a", score: 8, voice: "本命は鉄板！" },
+        { level: 3, name: "立ち食いそば", short: "立ち食いそば", emoji: "🥢", r: 36, color: "#fef3c7", border: "#d97706", score: 16, voice: "かき揚げ追加！" },
+        { level: 4, name: "銭湯サウナハット", short: "サウナハット", emoji: "♨️", r: 44, color: "#ffedd5", border: "#ea580c", score: 32, voice: "ととのった〜！" },
+        { level: 5, name: "居酒屋の枝豆", short: "枝豆", emoji: "🫛", r: 52, color: "#ecfccb", border: "#65a30d", score: 64, voice: "とりあえず枝豆！" },
+        { level: 6, name: "生ビール中ジョッキ", short: "生ビール", emoji: "🍺", r: 62, color: "#fef08a", border: "#ca8a04", score: 128, voice: "ぷはぁ〜最高かよ！" },
+        { level: 7, name: "カラオケのデンモク", short: "デンモク", emoji: "🎤", r: 73, color: "#f3e8ff", border: "#9333ea", score: 256, voice: "懐メロ熱唱！" },
+        { level: 8, name: "締めの背脂ラーメン", short: "背脂ラーメン", emoji: "🍜", r: 85, color: "#fee2e2", border: "#dc2626", score: 512, voice: "背徳の深夜メシ！" },
+        { level: 9, name: "極楽・昼寝クッション", short: "昼寝クッション", emoji: "🛋️", r: 99, color: "#fce7f3", border: "#db2777", score: 1024, voice: "極楽モード突入！明日も休みだ！" }
       ];
 
-      // 共通コミカル顔パーツ描画ヘルパー
-      function drawCuteFace(c, x, y, scale, mood = "happy", eyeColor = "#1e293b") {
-        c.save();
-        c.translate(x, y);
-        const eyeDist = 9.5 * scale;
-        const eyeY = -1.5 * scale;
-
-        // ほっぺ
-        c.fillStyle = mood === "drunk" ? "rgba(244, 63, 94, 0.55)" : "rgba(251, 113, 133, 0.42)";
-        c.beginPath();
-        c.ellipse(-eyeDist * 1.25, eyeY + 5 * scale, 4.2 * scale, 2.6 * scale, 0, 0, Math.PI * 2);
-        c.ellipse(eyeDist * 1.25, eyeY + 5 * scale, 4.2 * scale, 2.6 * scale, 0, 0, Math.PI * 2);
-        c.fill();
-
-        c.strokeStyle = eyeColor;
-        c.fillStyle = eyeColor;
-        c.lineWidth = Math.max(1.6, 2.2 * scale);
-        c.lineCap = "round";
-
-        if (mood === "sleep") {
-          // 幸せな寝顔（U字目＋よだれ泡）
-          c.beginPath();
-          c.arc(-eyeDist, eyeY, 3.8 * scale, 0.1 * Math.PI, 0.9 * Math.PI);
-          c.stroke();
-          c.beginPath();
-          c.arc(eyeDist, eyeY, 3.8 * scale, 0.1 * Math.PI, 0.9 * Math.PI);
-          c.stroke();
-          // 口
-          c.beginPath();
-          c.arc(0, eyeY + 6 * scale, 3 * scale, 0, Math.PI * 2);
-          c.fillStyle = "#f43f5e";
-          c.fill();
-          // 鼻ちょうちん
-          c.beginPath();
-          c.arc(7 * scale, eyeY + 4 * scale, 5.5 * scale, 0, Math.PI * 2);
-          c.fillStyle = "rgba(186, 230, 253, 0.78)";
-          c.fill();
-          c.strokeStyle = "#38bdf8";
-          c.lineWidth = 1.3;
-          c.stroke();
-        } else if (mood === "panic") {
-          // 焦り顔（ぐるぐる・白目＋冷や汗）
-          [-eyeDist, eyeDist].forEach(ex => {
-            c.beginPath();
-            c.arc(ex, eyeY, 4.5 * scale, 0, Math.PI * 2);
-            c.fillStyle = "#fff";
-            c.fill();
-            c.stroke();
-            c.beginPath();
-            c.arc(ex, eyeY, 1.8 * scale, 0, Math.PI * 2);
-            c.fillStyle = eyeColor;
-            c.fill();
-          });
-          // 波打つ口
-          c.beginPath();
-          c.arc(0, eyeY + 8 * scale, 4 * scale, Math.PI, Math.PI * 2);
-          c.stroke();
-          // 冷や汗
-          c.fillStyle = "#38bdf8";
-          c.beginPath();
-          c.moveTo(eyeDist * 1.5, eyeY - 8 * scale);
-          c.quadraticCurveTo(eyeDist * 1.85, eyeY - 2 * scale, eyeDist * 1.5, eyeY - 1 * scale);
-          c.quadraticCurveTo(eyeDist * 1.15, eyeY - 2 * scale, eyeDist * 1.5, eyeY - 8 * scale);
-          c.fill();
-        } else if (mood === "fall") {
-          // 落下中（おどろき顔）
-          [-eyeDist, eyeDist].forEach(ex => {
-            c.beginPath();
-            c.arc(ex, eyeY, 3.8 * scale, 0, Math.PI * 2);
-            c.fill();
-            c.fillStyle = "#fff";
-            c.beginPath();
-            c.arc(ex - 1 * scale, eyeY - 1 * scale, 1.3 * scale, 0, Math.PI * 2);
-            c.fill();
-            c.fillStyle = eyeColor;
-          });
-          c.beginPath();
-          c.arc(0, eyeY + 6.5 * scale, 3.2 * scale, 0, Math.PI * 2);
-          c.fillStyle = "#ef4444";
-          c.fill();
-        } else {
-          // 通常・ご機嫌スマイル（キラキラ目＋ニッコリ口）
-          [-eyeDist, eyeDist].forEach(ex => {
-            c.beginPath();
-            c.arc(ex, eyeY, 3.5 * scale, 0, Math.PI * 2);
-            c.fill();
-            c.fillStyle = "#fff";
-            c.beginPath();
-            c.arc(ex - 1.1 * scale, eyeY - 1.1 * scale, 1.3 * scale, 0, Math.PI * 2);
-            c.fill();
-            c.fillStyle = eyeColor;
-          });
-          // ニッコリ口
-          c.beginPath();
-          c.arc(0, eyeY + 3.5 * scale, 5.2 * scale, 0.12 * Math.PI, 0.88 * Math.PI);
-          if (mood === "drunk" || mood === "bigSmile") {
-            c.closePath();
-            c.fillStyle = "#f43f5e";
-            c.fill();
-          }
-          c.stroke();
-        }
-        c.restore();
-      }
-
-      // 10種類のオリジナルコミカルキャラ描画関数
-      function drawCharacter(c, level, x, y, r, state = {}) {
-        const it = ITEMS[level];
-        const s = r / 36;
-        const mood = state.mood || "happy";
-
-        c.save();
-        c.translate(x, y);
-        if (state.angle) c.rotate(state.angle);
-
-        // ベース丸（ぷっくり立体グラデーション＋太め輪郭）
-        const grad = c.createRadialGradient(-r * 0.28, -r * 0.28, r * 0.1, 0, 0, r);
-        grad.addColorStop(0, "#ffffff");
-        grad.addColorStop(0.35, it.bg);
-        grad.addColorStop(1, it.bg);
-
-        c.beginPath();
-        c.arc(0, 0, r, 0, Math.PI * 2);
-        c.fillStyle = grad;
-        c.fill();
-        c.lineWidth = Math.max(2.2, r * 0.065);
-        c.strokeStyle = state.danger ? "#ef4444" : it.stroke;
-        c.stroke();
-
-        // レベル別の個性イラスト
-        switch (level) {
-          case 0: { // 1. 朝刊チラシくん
-            c.fillStyle = "#f8fafc";
-            c.strokeStyle = "#64748b";
-            c.lineWidth = 1.5;
-            c.beginPath();
-            c.roundRect(-r * 0.62, -r * 0.65, r * 1.24, r * 1.3, 4);
-            c.fill();
-            c.stroke();
-            // 赤い特売見出し帯
-            c.fillStyle = "#ef4444";
-            c.fillRect(-r * 0.52, -r * 0.55, r * 1.04, r * 0.26);
-            c.fillStyle = "#fff";
-            c.font = `900 ${Math.max(7, Math.floor(r * 0.26))}px sans-serif`;
-            c.textAlign = "center";
-            c.fillText("特売!", 0, -r * 0.36);
-            drawCuteFace(c, 0, r * 0.14, s * 1.05, mood);
-            break;
-          }
-          case 1: { // 2. 缶コーヒー（微糖）
-            c.fillStyle = "#0284c7";
-            c.beginPath();
-            c.roundRect(-r * 0.52, -r * 0.68, r * 1.04, r * 1.36, 6);
-            c.fill();
-            // 銀のフタと底
-            c.fillStyle = "#e2e8f0";
-            c.fillRect(-r * 0.5, -r * 0.72, r * 1.0, r * 0.16);
-            c.fillRect(-r * 0.5, r * 0.56, r * 1.0, r * 0.14);
-            // 金の帯
-            c.fillStyle = "#facc15";
-            c.fillRect(-r * 0.52, -r * 0.44, r * 1.04, r * 0.16);
-            drawCuteFace(c, 0, r * 0.12, s * 1.0, mood);
-            break;
-          }
-          case 2: { // 3. 競馬新聞と赤ペン
-            c.fillStyle = "#f0fdf4";
-            c.strokeStyle = "#16a34a";
-            c.lineWidth = 1.6;
-            c.beginPath();
-            c.roundRect(-r * 0.62, -r * 0.58, r * 1.15, r * 1.22, 4);
-            c.fill();
-            c.stroke();
-            // 本命◎マーク
-            c.strokeStyle = "#ef4444";
-            c.lineWidth = 2;
-            c.beginPath();
-            c.arc(-r * 0.32, -r * 0.32, r * 0.16, 0, Math.PI * 2);
-            c.stroke();
-            // 右手に赤ペン
-            c.save();
-            c.translate(r * 0.48, -r * 0.15);
-            c.rotate(0.4);
-            c.fillStyle = "#ef4444";
-            c.fillRect(-3, -r * 0.45, 6, r * 0.85);
-            c.restore();
-            drawCuteFace(c, -r * 0.04, r * 0.14, s * 0.95, mood === "happy" ? "bigSmile" : mood);
-            break;
-          }
-          case 3: { // 4. 立ち食いそば坊や
-            // 湯気
-            c.strokeStyle = "rgba(255,255,255,0.85)";
-            c.lineWidth = 2;
-            [-0.28, 0, 0.28].forEach(ox => {
-              c.beginPath();
-              c.moveTo(r * ox, -r * 0.48);
-              c.quadraticCurveTo(r * (ox - 0.12), -r * 0.65, r * ox, -r * 0.8);
-              c.stroke();
-            });
-            // 麺とネギ
-            c.fillStyle = "#fef08a";
-            c.beginPath();
-            c.ellipse(0, -r * 0.12, r * 0.65, r * 0.26, 0, 0, Math.PI * 2);
-            c.fill();
-            c.fillStyle = "#22c55e";
-            c.beginPath();
-            c.arc(-r * 0.18, -r * 0.18, r * 0.11, 0, Math.PI * 2);
-            c.arc(r * 0.2, -r * 0.15, r * 0.1, 0, Math.PI * 2);
-            c.fill();
-            // どんぶり鉢
-            c.fillStyle = "#1e293b";
-            c.beginPath();
-            c.arc(0, -r * 0.05, r * 0.72, 0, Math.PI);
-            c.fill();
-            // 赤い雷紋ライン
-            c.strokeStyle = "#ef4444";
-            c.lineWidth = 2.5;
-            c.beginPath();
-            c.moveTo(-r * 0.66, r * 0.08);
-            c.lineTo(r * 0.66, r * 0.08);
-            c.stroke();
-            drawCuteFace(c, 0, r * 0.34, s * 0.92, mood, "#ffffff");
-            break;
-          }
-          case 4: { // 5. ととのいサウナハット
-            // ベル型サウナハット
-            c.fillStyle = "#ea580c";
-            c.beginPath();
-            c.moveTo(-r * 0.68, -r * 0.05);
-            c.quadraticCurveTo(-r * 0.55, -r * 0.78, 0, -r * 0.78);
-            c.quadraticCurveTo(r * 0.55, -r * 0.78, r * 0.68, -r * 0.05);
-            c.closePath();
-            c.fill();
-            // てっぺんの輪っか
-            c.strokeStyle = "#9a3412";
-            c.lineWidth = 2.5;
-            c.beginPath();
-            c.arc(0, -r * 0.82, r * 0.11, 0, Math.PI * 2);
-            c.stroke();
-            // サウナ汗キラキラ
-            c.fillStyle = "#38bdf8";
-            c.beginPath();
-            c.arc(-r * 0.58, r * 0.22, r * 0.08, 0, Math.PI * 2);
-            c.arc(r * 0.58, r * 0.18, r * 0.08, 0, Math.PI * 2);
-            c.fill();
-            drawCuteFace(c, 0, r * 0.28, s * 0.95, mood === "happy" ? "bigSmile" : mood);
-            break;
-          }
-          case 5: { // 6. ぷっくり枝豆トリオ
-            // さやのシルエット
-            c.fillStyle = "#65a30d";
-            c.beginPath();
-            c.ellipse(0, r * 0.05, r * 0.82, r * 0.46, -0.18, 0, Math.PI * 2);
-            c.fill();
-            // 3粒の豆兄弟
-            [
-              { dx: -r * 0.44, dy: -r * 0.02, rad: r * 0.27 },
-              { dx: 0, dy: -r * 0.08, rad: r * 0.31 },
-              { dx: r * 0.44, dy: -r * 0.14, rad: r * 0.27 }
-            ].forEach((m, idx) => {
-              c.beginPath();
-              c.arc(m.dx, m.dy, m.rad, 0, Math.PI * 2);
-              c.fillStyle = "#d9f99d";
-              c.fill();
-              c.strokeStyle = "#4d7c0f";
-              c.lineWidth = 2;
-              c.stroke();
-              drawCuteFace(c, m.dx, m.dy + 2, (m.rad / 32), idx === 1 ? mood : "happy");
-            });
-            break;
-          }
-          case 6: { // 7. キンキン生ビールジョッキ
-            // ジョッキ取っ手
-            c.strokeStyle = "#eab308";
-            c.lineWidth = Math.max(4, r * 0.12);
-            c.beginPath();
-            c.arc(r * 0.55, r * 0.1, r * 0.28, -Math.PI * 0.45, Math.PI * 0.45);
-            c.stroke();
-            // 黄金のビール本体
-            c.fillStyle = "#facc15";
-            c.beginPath();
-            c.roundRect(-r * 0.54, -r * 0.35, r * 1.04, r * 0.98, 8);
-            c.fill();
-            // モコモコ白い泡の帽子
-            c.fillStyle = "#ffffff";
-            [
-              [-0.42, -0.42, 0.24],
-              [-0.14, -0.5, 0.28],
-              [0.18, -0.48, 0.27],
-              [0.44, -0.4, 0.22]
-            ].forEach(([bx, by, br]) => {
-              c.beginPath();
-              c.arc(r * bx, r * by, r * br, 0, Math.PI * 2);
-              c.fill();
-            });
-            drawCuteFace(c, -r * 0.02, r * 0.18, s * 0.9, mood === "happy" ? "drunk" : mood);
-            break;
-          }
-          case 7: { // 8. 熱唱デンモクくん
-            c.fillStyle = "#3b0764";
-            c.beginPath();
-            c.roundRect(-r * 0.62, -r * 0.58, r * 1.24, r * 1.16, 10);
-            c.fill();
-            // 液晶画面
-            c.fillStyle = "#f3e8ff";
-            c.beginPath();
-            c.roundRect(-r * 0.5, -r * 0.44, r * 1.0, r * 0.84, 6);
-            c.fill();
-            // 音符♪
-            c.fillStyle = "#c026d3";
-            c.font = `bold ${Math.floor(r * 0.34)}px sans-serif`;
-            c.fillText("♪", -r * 0.58, -r * 0.48);
-            c.fillText("♫", r * 0.46, -r * 0.45);
-            drawCuteFace(c, 0, r * 0.02, s * 0.9, mood === "happy" ? "bigSmile" : mood);
-            break;
-          }
-          case 8: { // 9. 背脂チャッチャラーメン
-            // 丼（赤）
-            c.fillStyle = "#dc2626";
-            c.beginPath();
-            c.arc(0, -r * 0.02, r * 0.78, 0, Math.PI);
-            c.fill();
-            // 黄金スープ面
-            c.fillStyle = "#f59e0b";
-            c.beginPath();
-            c.ellipse(0, -r * 0.06, r * 0.76, r * 0.32, 0, 0, Math.PI * 2);
-            c.fill();
-            // 海苔2枚
-            c.fillStyle = "#1e293b";
-            c.fillRect(-r * 0.58, -r * 0.54, r * 0.24, r * 0.36);
-            c.fillRect(-r * 0.3, -r * 0.58, r * 0.24, r * 0.36);
-            // ナルト
-            c.beginPath();
-            c.arc(r * 0.34, -r * 0.16, r * 0.16, 0, Math.PI * 2);
-            c.fillStyle = "#fff";
-            c.fill();
-            c.strokeStyle = "#f43f5e";
-            c.lineWidth = 2;
-            c.stroke();
-            // 背脂のつぶつぶ
-            c.fillStyle = "rgba(255,255,255,0.9)";
-            [[-0.35, -0.05], [-0.1, 0.06], [0.12, -0.08], [0.45, 0.02], [-0.48, 0.04]].forEach(([ax, ay]) => {
-              c.beginPath();
-              c.arc(r * ax, r * ay, r * 0.045, 0, Math.PI * 2);
-              c.fill();
-            });
-            drawCuteFace(c, 0, r * 0.36, s * 0.85, mood === "happy" ? "bigSmile" : mood, "#ffffff");
-            break;
-          }
-          case 9: { // 10. 極楽・昼寝クッション王
-            // フカフカ座布団の四隅タッセル
-            c.fillStyle = "#f472b6";
-            [[-0.72, -0.62], [0.72, -0.62], [-0.72, 0.62], [0.72, 0.62]].forEach(([tx, ty]) => {
-              c.beginPath();
-              c.arc(r * tx, r * ty, r * 0.15, 0, Math.PI * 2);
-              c.fill();
-            });
-            // キラキラ王冠
-            c.fillStyle = "#facc15";
-            c.strokeStyle = "#b45309";
-            c.lineWidth = 2;
-            c.beginPath();
-            c.moveTo(-r * 0.34, -r * 0.42);
-            c.lineTo(-r * 0.42, -r * 0.72);
-            c.lineTo(-r * 0.14, -r * 0.56);
-            c.lineTo(0, -r * 0.78);
-            c.lineTo(r * 0.14, -r * 0.56);
-            c.lineTo(r * 0.42, -r * 0.72);
-            c.lineTo(r * 0.34, -r * 0.42);
-            c.closePath();
-            c.fill();
-            c.stroke();
-            // Zzz表示
-            c.fillStyle = "#be185d";
-            c.font = `900 ${Math.floor(r * 0.2)}px sans-serif`;
-            c.fillText("Zzz...", r * 0.48, -r * 0.35);
-            drawCuteFace(c, 0, r * 0.12, s * 0.9, mood === "panic" ? "panic" : "sleep");
-            break;
-          }
-        }
-
-        // 底辺に小さな名前バッジ（中サイズ以上）
-        if (r >= 30 && !state.hideLabel) {
-          const fontSize = Math.max(9, Math.min(13, Math.floor(r * 0.21)));
-          c.font = `900 ${fontSize}px sans-serif`;
-          c.textAlign = "center";
-          c.textBaseline = "middle";
-          const labelY = r * 0.73;
-          c.lineWidth = 3;
-          c.strokeStyle = "rgba(255,255,255,0.92)";
-          c.strokeText(it.short, 0, labelY);
-          c.fillStyle = "#1c1917";
-          c.fillText(it.short, 0, labelY);
-        }
-
-        c.restore();
-      }
-
-      // 進化表のミニCanvas描画
       const evoChart = document.getElementById("evoChart");
       ITEMS.forEach((it, idx) => {
         const div = document.createElement("div");
         div.className = "evo-item";
-        const mini = document.createElement("canvas");
-        mini.width = 44;
-        mini.height = 44;
-        const mctx = mini.getContext("2d");
-        drawCharacter(mctx, idx, 22, 22, 18, { hideLabel: true });
-        const span = document.createElement("span");
-        span.innerHTML = `<strong style="color:#d97706;">${idx + 1}.</strong> ${it.name}`;
-        div.appendChild(mini);
-        div.appendChild(span);
+        div.innerHTML = `<span style="font-size:1.2rem;">${it.emoji}</span><span><strong>${idx + 1}.</strong> ${it.name}</span>`;
         evoChart.appendChild(div);
       });
 
@@ -703,8 +39,7 @@
 
       const scoreEl = document.getElementById("scoreVal");
       const bestEl = document.getElementById("bestVal");
-      const nextCanvas = document.getElementById("nextCanvas");
-      const nextCtx = nextCanvas.getContext("2d");
+      const nextEmojiEl = document.getElementById("nextEmoji");
       const nextNameEl = document.getElementById("nextName");
       const overlay = document.getElementById("gameOverOverlay");
       const finalScoreText = document.getElementById("finalScoreText");
@@ -713,7 +48,6 @@
 
       let balls = [];
       let popups = [];
-      let stars = [];
       let score = 0;
       let bestScore = Number(localStorage.getItem("ossan_suika_best") || 0);
       bestEl.textContent = bestScore;
@@ -725,10 +59,10 @@
       let dropCooldown = 0;
       let gameOver = false;
       let soundOn = true;
+      let activePointerId = null;
 
-      // Web Audio効果音
       let audioCtx = null;
-      function playTone(freq, type = "sine", duration = 0.12, slide = 1.35) {
+      function playTone(freq, type = "sine", duration = 0.12, slide = 1.3) {
         if (!soundOn) return;
         try {
           if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -753,20 +87,18 @@
       });
 
       function randDropLevel() {
-        return Math.floor(Math.random() * 5); // 0〜4（チラシくん〜サウナ帽）
+        return Math.floor(Math.random() * 5);
       }
 
       function updateNextUI() {
         const it = ITEMS[nextLevel];
-        nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
-        drawCharacter(nextCtx, nextLevel, 34, 34, 27, { hideLabel: true });
+        nextEmojiEl.textContent = it.emoji;
         nextNameEl.textContent = it.short;
       }
 
       function resetGame() {
         balls = [];
         popups = [];
-        stars = [];
         score = 0;
         scoreEl.textContent = "0";
         currentLevel = randDropLevel();
@@ -776,6 +108,7 @@
         canDrop = true;
         dropCooldown = 0;
         gameOver = false;
+        activePointerId = null;
         overlay.classList.remove("show");
       }
 
@@ -792,60 +125,51 @@
         return ((clientX - rect.left) / rect.width) * W;
       }
 
-      function spawnStars(x, y, color) {
-        for (let i = 0; i < 10; i++) {
-          const ang = (Math.PI * 2 * i) / 10 + Math.random() * 0.3;
-          const spd = 1.8 + Math.random() * 2.6;
-          stars.push({
-            x,
-            y,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 1.2,
-            size: 4 + Math.random() * 4,
-            color,
-            alpha: 1
-          });
-        }
-      }
-
       function dropBall() {
         if (gameOver || !canDrop) return;
         const it = ITEMS[currentLevel];
         balls.push({
           x: clampDropX(dropX),
           y: 44,
-          vx: (Math.random() - 0.5) * 0.35,
-          vy: 1.6,
-          angle: 0,
-          vAngle: (Math.random() - 0.5) * 0.03,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: 1.5,
           r: it.r,
           level: currentLevel,
           merged: false,
-          dangerFrames: 0,
-          justDropped: 35
+          dangerFrames: 0
         });
-        playTone(280, "triangle", 0.09, 0.72);
+        playTone(260, "triangle", 0.09, 0.7);
         currentLevel = nextLevel;
         nextLevel = randDropLevel();
         updateNextUI();
         dropX = clampDropX(dropX);
         canDrop = false;
-        dropCooldown = 26;
+        dropCooldown = 28;
       }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (gameOver) return;
+        activePointerId = e.pointerId;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        dropX = clampDropX(getCanvasX(e.clientX));
+      });
 
       canvas.addEventListener("pointermove", (e) => {
         if (gameOver) return;
         dropX = clampDropX(getCanvasX(e.clientX));
       });
-      canvas.addEventListener("pointerdown", (e) => {
+
+      function finishPointer(e) {
         if (gameOver) return;
-        dropX = clampDropX(getCanvasX(e.clientX));
-      });
-      canvas.addEventListener("pointerup", (e) => {
-        if (gameOver) return;
+        if (activePointerId !== null && e.pointerId !== activePointerId) return;
+        activePointerId = null;
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
         dropX = clampDropX(getCanvasX(e.clientX));
         dropBall();
-      });
+      }
+
+      canvas.addEventListener("pointerup", finishPointer);
+      canvas.addEventListener("pointercancel", finishPointer);
 
       function addScore(pts) {
         score += pts;
@@ -878,14 +202,11 @@
         const bounce = 0.22;
 
         for (const b of balls) {
-          if (b.justDropped > 0) b.justDropped--;
           b.vy += gravity;
           b.vx *= damping;
           b.vy *= damping;
           b.x += b.vx;
           b.y += b.vy;
-          b.angle += b.vx * 0.015;
-          b.angle *= 0.96;
 
           if (b.x - b.r < 0) {
             b.x = b.r;
@@ -929,23 +250,19 @@
                       x: Math.max(nextIt.r, Math.min(W - nextIt.r, mx)),
                       y: Math.min(H - nextIt.r, my),
                       vx: (a.vx + b.vx) * 0.3,
-                      vy: -2.0,
-                      angle: 0,
+                      vy: -1.8,
                       r: nextIt.r,
                       level: nextLv,
                       merged: false,
-                      dangerFrames: 0,
-                      justDropped: 0
+                      dangerFrames: 0
                     });
                     addScore(nextIt.score);
-                    spawnStars(mx, my, nextIt.stroke);
-                    popups.push({ x: mx, y: my - 12, text: `★ ${nextIt.voice}`, alpha: 1.0 });
-                    playTone(340 + nextLv * 55, "sine", 0.16, 1.45);
+                    popups.push({ x: mx, y: my - 10, text: `${nextIt.emoji} ${nextIt.voice}`, alpha: 1.0 });
+                    playTone(330 + nextLv * 55, "sine", 0.16, 1.45);
                   } else {
                     addScore(3000);
-                    spawnStars(mx, my, "#f59e0b");
                     popups.push({ x: mx, y: my, text: "✨ 極楽昇天ボーナス +3000！ ✨", alpha: 1.0 });
-                    playTone(600, "triangle", 0.32, 1.6);
+                    playTone(580, "triangle", 0.3, 1.6);
                   }
                   break;
                 } else {
@@ -958,4 +275,128 @@
 
                   a.x -= nx * overlap * ratioA * 1.6;
                   a.y -= ny * overlap * ratioA * 1.6;
-                  b.x += nx * overlap * ratioB * 1.
+                  b.x += nx * overlap * ratioB * 1.6;
+                  b.y += ny * overlap * ratioB * 1.6;
+
+                  const rvx = b.vx - a.vx;
+                  const rvy = b.vy - a.vy;
+                  const velAlongNormal = rvx * nx + rvy * ny;
+                  if (velAlongNormal < 0) {
+                    const imp = -(1 + bounce) * velAlongNormal * 0.5;
+                    a.vx -= imp * nx * ratioA;
+                    a.vy -= imp * ny * ratioA;
+                    b.vx += imp * nx * ratioB;
+                    b.vy += imp * ny * ratioB;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        balls = balls.filter(b => !b.merged).concat(newBalls);
+
+        for (const b of balls) {
+          if (b.y - b.r < DANGER_Y && Math.abs(b.vy) < 1.2) {
+            b.dangerFrames++;
+            if (b.dangerFrames > 95) {
+              triggerGameOver();
+              break;
+            }
+          } else {
+            b.dangerFrames = Math.max(0, b.dangerFrames - 2);
+          }
+        }
+
+        for (const p of popups) {
+          p.y -= 0.7;
+          p.alpha -= 0.016;
+        }
+        popups = popups.filter(p => p.alpha > 0);
+      }
+
+      function drawBall(b, isPreview = false) {
+        const it = ITEMS[b.level];
+        ctx.save();
+        if (isPreview) ctx.globalAlpha = 0.75;
+
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fillStyle = it.color;
+        ctx.fill();
+        ctx.lineWidth = b.dangerFrames > 30 ? 4 : 2.5;
+        ctx.strokeStyle = b.dangerFrames > 30 ? "#ef4444" : it.border;
+        ctx.stroke();
+
+        const emojiSize = Math.max(15, Math.floor(b.r * 0.92));
+        ctx.font = `${emojiSize}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(it.emoji, b.x, b.r >= 34 ? b.y - b.r * 0.16 : b.y + 1);
+
+        if (b.r >= 34) {
+          const fontSize = Math.max(9, Math.min(13, Math.floor(b.r * 0.22)));
+          ctx.font = `bold ${fontSize}px sans-serif`;
+          ctx.fillStyle = "#1c1917";
+          ctx.fillText(it.short, b.x, b.y + b.r * 0.52);
+        }
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(0, DANGER_Y);
+        ctx.lineTo(W, DANGER_Y);
+        ctx.strokeStyle = "rgba(220, 38, 38, 0.55)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        if (!gameOver && canDrop) {
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(dropX, 44);
+          ctx.lineTo(dropX, H);
+          ctx.strokeStyle = "rgba(180, 83, 9, 0.25)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.restore();
+
+          drawBall({ x: dropX, y: 44, r: ITEMS[currentLevel].r, level: currentLevel, dangerFrames: 0 }, true);
+        }
+
+        for (const b of balls) {
+          drawBall(b, false);
+        }
+
+        for (const p of popups) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.font = "bold 14px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#92400e";
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 3;
+          ctx.strokeText(p.text, Math.max(85, Math.min(W - 85, p.x)), p.y);
+          ctx.fillText(p.text, Math.max(85, Math.min(W - 85, p.x)), p.y);
+          ctx.restore();
+        }
+      }
+
+      function loop() {
+        if (!gameOver) {
+          stepPhysics();
+        }
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      resetGame();
+      loop();
+    })();
+  </script>
