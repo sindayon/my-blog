@@ -3,193 +3,116 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FreeCloudNote｜投資（NISA・iDeCo等）とマイクロソフトのクラウド学割（Azure）・Google AI（Gemini）の開発ノート</title>
-  <meta name="description" content="投資（NISA・iDeCo等）の工夫と、マイクロソフトの学生向けクラウド特典（Azure）やGoogleのAI（Gemini）、0円ブログの作り方・自動化開発の記録をまとめています。">
+  <title>FreeCloudNote — 無料クラウド・AI自動化・投資（NISA・iDeCo等）の実験ノート</title>
+  <meta name="description" content="Azure学割や無料クラウド枠、Python、Gemini API、投資（NISA・iDeCo等）やブラウザゲーム開発まで、0円ブログ構築や日本株の自動スクリーニング基盤を作る個人開発・検証ログ。">
   <link rel="canonical" href="https://freecloudnote.com/">
-  <meta property="og:title" content="FreeCloudNote｜投資（NISA・iDeCo等）とマイクロソフトのクラウド学割（Azure）・Google AI（Gemini）の開発ノート">
-  <meta property="og:description" content="投資（NISA・iDeCo等）の活用メモと、マイクロソフトのクラウド学割（Azure）・Google AI（Gemini）・0円ブログ開発の記録。初心者でも試しやすい工夫を発信しています。">
+  <meta property="og:title" content="FreeCloudNote — 無料クラウド・AI自動化・投資（NISA・iDeCo等）の実験ノート">
+  <meta property="og:description" content="Azure学割・無料クラウド枠とPython・Gemini APIを使い倒し、0円ブログ運営や日本株の自動分析ボット、ブラウザゲームなどを作る実験ノートです。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://freecloudnote.com/">
   <meta property="og:image" content="https://freecloudnote.com/images/header-banner.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/style.css">
   <link rel="icon" href="/my-blog_favicon.svg" type="image/svg+xml">
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-      line-height: 1.75;
-      color: #222;
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 20px 16px 56px;
-      background-color: #fafafa;
-    }
-    header.site-header {
-      position: static;
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 0;
-      margin-bottom: 24px;
-      overflow: hidden;
-    }
-    .site-banner {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    .site-header-body {
-      padding: 16px 20px;
-    }
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-    .site-desc {
-      margin: 0;
-      font-size: 0.95rem;
-      color: #4b5563;
-    }
-    .section-head {
-      margin: 0 0 14px;
-    }
-    h2.section-title {
-      margin: 0 0 4px;
-      font-size: 1.15rem;
-      color: #111827;
-    }
-    .section-sub {
-      margin: 0;
-      font-size: 0.88rem;
-      color: #6b7280;
-    }
-    .post-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .post-card {
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 18px 20px;
-    }
-    .post-date {
-      margin: 0 0 6px;
-      font-size: 0.84rem;
-      color: #6b7280;
-    }
-    .post-card h3 {
-      margin: 0 0 8px;
-      font-size: 1.12rem;
-      line-height: 1.45;
-    }
-    .post-card h3 a {
-      color: #0369a1;
-      text-decoration: none;
-    }
-    .post-card h3 a:hover {
-      text-decoration: underline;
-    }
-    .post-card p.post-summary {
-      margin: 0;
-      font-size: 0.94rem;
-      color: #374151;
-    }
-    footer {
-      margin-top: 40px;
-      padding-top: 16px;
-      border-top: 1px solid #e5e7eb;
-      font-size: 0.88rem;
-      color: #6b7280;
-    }
-  </style>
 </head>
 <body>
-  <header class="site-header">
-    <h1 class="sr-only">FreeCloudNote｜投資（NISA・iDeCo等）とマイクロソフトのクラウド学割（Azure）・Google AI（Gemini）の開発ノート</h1>
-    <img class="site-banner" src="/images/header-banner.jpg" alt="FreeCloudNote - Cloud・AI・Development Log">
-    <div class="site-header-body">
-      <p class="site-desc">社会人学生の記録として、投資（NISA・iDeCo等）の工夫と、マイクロソフトの学生向けクラウド特典（Azure）やGoogleのAI（Gemini）、独自ドメインを使った0円ブログの作り方・自動化メモをまとめています。</p>
+
+  <header>
+    <div class="header-inner">
+      <a class="site-title" href="/">Free<span>Cloud</span>Note</a>
+      <nav>
+        <a href="/">記事一覧</a>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSfYIn7Ov0vkzz-fT6utMdoxbFi4cHbXHpj00FyrCpbPrV1JTw/viewform?usp=header" target="_blank" rel="noopener noreferrer">お問い合わせ</a>
+      </nav>
     </div>
   </header>
 
-  <main>
-    <div class="section-head">
-      <h2 class="section-title">記事一覧：投資（NISA・iDeCo等）とクラウド学割［Azure］・Google AI［Gemini］・0円ブログ</h2>
-      <p class="section-sub">NISAやiDeCo等を活かした資産形成の工夫、マイクロソフトの学生向け特典（Azure）やGoogleのAI（Gemini）、0円ブログ構築や株スクリーニング自動化の記録を掲載しています。</p>
-    </div>
-    <div class="post-list">
-      <article class="post-card">
-        <p class="post-date">2026-12-11 ・ AI活用・Excel VBA</p>
-        <h3><a href="/posts/2026-12-11-accounting-automation-gemini.html">属人化した2日の経理作業をExcel VBA×Geminiで半日＆ミスゼロに！PC・サーバー負荷を下げる軽量化の実体験</a></h3>
-        <p class="post-summary">バラバラだった経理入力を1枚のExcelマスター表に集約し、請求書・財務報告・売上報告への転記をVBAで一括自動化。Geminiが出すコードの「PCスペック・サーバー負荷」問題を実機検証と軽量化の逆提案で乗り越えた実体験を仮想表と図解付きでまとめました。</p>
-      </article>
-      <article class="post-card">
-        <p class="post-date">2026-12-08 ・ ミニゲーム・JavaScript</p>
-        <h3><a href="/posts/2026-12-08-ossan-suika-game.html">【遊べる記事】おじさんの休日・進化ゲーム（仮：おっさんスイカ）を作ってみた</a></h3>
-        <p class="post-summary">ゴルフボールから始まり、缶コーヒーブラック→枝豆トリオ→立ち食いそば→サウナ帽→赤ちょうちん→生ビール→焼き鳥→極楽・昼寝クッション王へ進化するスイカゲーム風ブラウザパズル！スマホ・PCでそのまま遊べます。</p>
-      </article>
+  <main class="container">
+    <section class="profile">
+      <div class="avatar">FC</div>
+      <div>
+        <h1>FreeCloudNote</h1>
+        <p>Azure学割・無料クラウド枠とPython・Gemini APIを使い倒し、0円ブログ運営や日本株の自動分析ボット、ブラウザゲームなどを作る実験ノートです。</p>
+      </div>
+    </section>
 
-      <article class="post-card">
-        <p class="post-date">2026-12-07 ・ 投資・AI自動化</p>
-        <h3><a href="/posts/2026-12-07-blob-dashboard.html">Azure Blob Storage × Static Web Apps で分析結果を自分専用ダッシュボード化する仕組み</a></h3>
-        <p class="post-summary">毎週土曜に自動実行している日本株スクリーニング結果（CSV）をBlob Storageに保存するだけでなく、Static Web Appsと連携してスマホからスコア推移や抽出銘柄をパッと確認できる構成・活用メモをまとめました。</p>
-      </article>
+    <section>
+      <div class="section-label">Latest Posts</div>
+      <div class="post-list">
 
-      <article class="post-card">
-        <p class="post-date">2026-12-05 ・ Azure・自動化</p>
-        <h3><a href="/posts/2026-12-05-azure-functions-timer-free.html">【初心者向け】Azure Functionsを定期実行（タイマー）で動かす基本と無料枠の注意点</a></h3>
-        <p class="post-summary">PCを切ったままPythonを自動実行できるAzure Functionsタイマーの基本、6桁CronやUTC時差のハマりポイント、無料枠で安全に運用するコツを図解付きでまとめました。</p>
-      </article>
+        <article class="post-card">
+          <p class="post-date">2026-12-11 ・ 個人開発・ブラウザゲーム</p>
+          <h3><a href="/posts/2026-12-11-nyanko-tower-game.html">【遊べる記事】画像も音声もゼロ！「ぐらぐら！にゃんこタワー」開発記録と物理バランスの工夫</a></h3>
+          <p class="post-summary">HTML5 Canvas・Matter.js・Web Audio APIだけで作ったゆる物理バランスゲームを記事内でそのまま遊べます。「難しすぎ・簡単すぎ」の迷走から「橋渡し固定・シーソー修正・ぺったん猫・太陽→宇宙ゴール」にたどり着くまでの工夫をまとめました。</p>
+        </article>
 
-      <article class="post-card">
-        <p class="post-date">2026-12-04 ・ 投資・AI自動化</p>
-        <h3><a href="/posts/2026-12-04-azure-gemini-stock-screener.html">維持費ほぼ0円！Azure Functions × Gemini API で「日本株の自動スクリーニング基盤」を作った話</a></h3>
-        <p class="post-summary">NISAの成長投資枠や長期の個別株探しにも活かせるよう、Azure FunctionsとGemini API、J-Quants・EDINET APIを組み合わせて割安・高財務銘柄を自動抽出する仕組みをまとめました。</p>
-      </article>
+        <article class="post-card">
+          <p class="post-date">2026-12-11 ・ 投資・AI自動化</p>
+          <h3><a href="/posts/2026-12-11-accounting-automation-gemini.html">家計簿・会計処理をGeminiで自動化してみた</a></h3>
+          <p class="post-summary">レシートや明細データの整理・仕分けをGeminiで効率化し、日々の記録の手間を減らす工夫をまとめました。</p>
+        </article>
 
-      <article class="post-card">
-        <p class="post-date">2026-12-03 ・ ブログ構築・運営</p>
-        <h3><a href="/posts/2026-12-03-blog-initial-setup.html">自作ブログを公開したあとにやった「初期設定3点セット」【独自ドメイン・検索登録・問い合わせ】</a></h3>
-        <p class="post-summary">Cloudflareでの独自ドメイン紐づけでハマった雲マークの罠や、Googleフォームでのお問い合わせ設置、Search Console登録までをゆるっとまとめました。</p>
-      </article>
+        <article class="post-card">
+          <p class="post-date">2026-12-08 ・ ミニゲーム・JavaScript</p>
+          <h3><a href="/posts/2026-12-08-ossan-suika-game.html">【遊べる記事】おじさんの休日・進化ゲーム（おっさんスイカ）を作ってみた</a></h3>
+          <p class="post-summary">画像素材も外部ゲームエンジンも使わず、HTML5 Canvasのコード描画だけで10段階の休日アイテムを進化させるブラウザパズル！スマホ・PCでそのまま遊べます。</p>
+        </article>
 
-      <article class="post-card">
-        <p class="post-date">2026-12-03 ・ 学生向け・AI活用</p>
-        <h3><a href="/posts/2026-12-03-gemini-student-benefits.html">【学生向け】Geminiの学割でできること＆失敗しない使い方</a></h3>
-        <p class="post-summary">Google AI Plus（1年無料・8,700円相当お得）のメリットや、意外と知られていない盲点、スマホでも試しやすい活用法、Azure for Students との組み合わせをまとめました。</p>
-      </article>
+        <article class="post-card">
+          <p class="post-date">2026-12-07 ・ Azure・データ活用</p>
+          <h3><a href="/posts/2026-12-07-blob-dashboard.html">Azure Blob Storage × Static Web Apps で分析結果を自分専用ダッシュボード化する仕組み</a></h3>
+          <p class="post-summary">毎週土曜に自動実行している日本株スクリーニングの結果（CSV）をBlob Storageに貯めるだけでなく、スマホからスコア推移や抽出銘柄をパッと確認できるようにする構成・活用メモです。</p>
+        </article>
 
-      <article class="post-card">
-        <p class="post-date">2026-12-03 ・ Azure / クラウド活用</p>
-        <h3><a href="/posts/2026-12-03-azure-for-students-guide.html">Azure for Students の活用ガイド</a></h3>
-        <p class="post-summary">クレカ不要・学割特典を使ったクラウド開発・実験環境の作り方や0円運用のコツ。</p>
-      </article>
+        <article class="post-card">
+          <p class="post-date">2026-12-05 ・ Azure・自動化</p>
+          <h3><a href="/posts/2026-12-05-azure-functions-timer-free.html">Azure Functions のタイマートリガーを無料枠・低コストで定期実行するコツ</a></h3>
+          <p class="post-summary">毎日・毎週のスケジュール実行を安定させつつ、不要な実行やコスト増を防ぐための設定と運用のポイントをまとめました。</p>
+        </article>
 
-      <article class="post-card">
-        <p class="post-date">2026-12-03 ・ Azure / 体験記</p>
-        <h3><a href="/posts/2026-12-03-azure-student-blog.html">Azure 学割で始めるクラウド活用記録</a></h3>
-        <p class="post-summary">Azure Static Web AppsとGitHubで0円ブログを公開する手順と、リージョン制限エラーの回避法。</p>
-      </article>
+        <article class="post-card">
+          <p class="post-date">2026-12-04 ・ 投資・AI自動化</p>
+          <h3><a href="/posts/2026-12-04-azure-gemini-stock-screener.html">Azure × Gemini API で日本株スクリーニングを自動化する実践メモ</a></h3>
+          <p class="post-summary">財務・指標データの絞り込みからGeminiによるコメント生成・通知までの流れと、運用時に気をつけたいポイントを整理しました。</p>
+        </article>
 
-      <article class="post-card">
-        <p class="post-date">2026-12-03 ・ 個人開発 / 投資分析</p>
-        <h3><a href="/posts/2026-12-03-stock-screening-overview.html">日本株スクリーニング仕組みの概要</a></h3>
-        <p class="post-summary">定量指標や開示情報・AI評価を組み合わせて分析する仕組みの記録。</p>
-      </article>
-    </div>
+        <article class="post-card">
+          <p class="post-date">2026-12-03 ・ ブログ構築・運営</p>
+          <h3><a href="/posts/2026-12-03-blog-initial-setup.html">自作ブログを公開したあとにやった「初期設定3点セット」【独自ドメイン・検索登録・問い合わせ】</a></h3>
+          <p class="post-summary">Cloudflareでの独自ドメイン紐づけでハマった雲マークの罠や、Googleフォームでのお問い合わせ設置、Search Console登録までをまとめました。</p>
+        </article>
+
+        <article class="post-card">
+          <p class="post-date">2026-12-03 ・ 学割・AI</p>
+          <h3><a href="/posts/2026-12-03-gemini-student-benefits.html">【学生向け】Geminiの学割でできること＆失敗しない使い方</a></h3>
+          <p class="post-summary">学生向け特典のメリットや注意点、日常学習や個人開発での活用法をまとめました。</p>
+        </article>
+
+        <article class="post-card">
+          <p class="post-date">2026-12-03 ・ 学割・Azure</p>
+          <h3><a href="/posts/2026-12-03-azure-for-students-guide.html">【学生向け】クレカなし＆学割の「Azure for Students」でできること＆0円運用のコツ</a></h3>
+          <p class="post-summary">Azure for Studentsの活用イメージや、うっかり課金を防ぐための0円運用のコツをまとめました。</p>
+        </article>
+
+        <article class="post-card">
+          <p class="post-date">2026-12-03 ・ 学割・Azure</p>
+          <h3><a href="/posts/2026-12-03-azure-student-blog.html">【学生向け】noteもクレカも不要！Azure学割で完全0円の自分専用ブログを10分で作る手順</a></h3>
+          <p class="post-summary">Azure Static Web Apps（Free）とGitHubを使って、完全0円で自分専用ブログを公開する手順と学割特有のエラー回避法を解説しています。</p>
+        </article>
+
+        <article class="post-card">
+          <p class="post-date">2026-12-03 ・ 投資・AI自動化</p>
+          <h3><a href="/posts/2026-12-03-stock-screening-overview.html">維持費ほぼ0円！Azure Functions × Geminiで日本株の自動スクリーニング基盤を作った話</a></h3>
+          <p class="post-summary">一次情報とAIを組み合わせて、毎週自動でクオリティ・バリュー株を抽出してレポートを届ける仕組みの全体像を紹介します。</p>
+        </article>
+
+      </div>
+    </section>
   </main>
 
   <footer>
     &copy; 2026 FreeCloudNote — Hosted on Azure Static Web Apps (Free) | <a href="/privacy.html" style="color: inherit;">プライバシーポリシー・免責事項</a> | <a href="https://docs.google.com/forms/d/e/1FAIpQLSfYIn7Ov0vkzz-fT6utMdoxbFi4cHbXHpj00FyrCpbPrV1JTw/viewform?usp=header" target="_blank" rel="noopener noreferrer" style="color: inherit;">お問い合わせ</a>
   </footer>
+
 </body>
 </html>
