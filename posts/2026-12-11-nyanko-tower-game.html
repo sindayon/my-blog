@@ -14,11 +14,16 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/style.css">
   <link rel="icon" href="/my-blog_favicon.svg" type="image/svg+xml">
+  <!-- ゲームUI用の丸ゴシックフォント -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js"></script>
+  <!-- Matter.js 物理エンジン -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
   <style>
+    /* =====================================================
+       ゲーム埋め込みエリア専用スタイル（ブログCSSと分離）
+       ===================================================== */
     .nk-embed-section {
       margin: 24px 0 32px;
       text-align: center;
@@ -66,7 +71,7 @@
     #nk-stage-wrap {
       position: relative;
       flex: 1;
-      min-height: 420px;
+      min-height: 0;
       width: 100%;
       overflow: hidden;
     }
@@ -79,6 +84,7 @@
       cursor: pointer;
     }
 
+    /* 上部HUD */
     #nk-hud {
       position: absolute;
       top: 0;
@@ -316,10 +322,11 @@
       opacity: 1;
     }
 
+    /* オーバーレイ共通 */
     .nk-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(255, 249, 239, 0.92);
+      background: rgba(255, 249, 239, 0.88);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       display: flex;
@@ -546,6 +553,7 @@
       margin-top: 1px;
     }
 
+    /* 開発ログ用の補足カード */
     .dev-point-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -600,11 +608,13 @@
 
         <p>今回も<strong>画像ファイルゼロ・音声ファイルゼロ・維持費0円</strong>（Azure Static Web Apps の静的HTML1枚）で動いています。まずは下の画面から、実際に何cmまで積めるか遊んでみてください！</p>
 
+        <!-- ===== ゲーム本体埋め込みエリア ===== -->
         <section class="nk-embed-section" aria-label="ぐらぐら！にゃんこタワー ゲーム画面">
           <div id="nyanko-game-shell">
             <div id="nk-stage-wrap">
               <canvas id="nk-game-canvas"></canvas>
 
+              <!-- 上部HUD -->
               <div id="nk-hud" class="nk-hidden">
                 <div class="nk-hud-row">
                   <div class="nk-hud-group">
@@ -648,14 +658,17 @@
                 </div>
               </div>
 
+              <!-- 目標達成お祝いバナー -->
               <div id="nk-milestone-banner">
                 <div id="nk-banner-title" class="nk-banner-title">☀️ 太陽ライン達成！</div>
                 <div id="nk-banner-sub" class="nk-banner-sub">ボーナス +300点！</div>
               </div>
 
+              <!-- 操作ヒント -->
               <div id="nk-tap-hint">バランスよく積んで ☀️太陽 → 🌙月 → ⭐星 → 🪐宇宙を目指そう！</div>
             </div>
 
+            <!-- スタート画面 -->
             <div id="nk-start-overlay" class="nk-overlay">
               <div class="nk-panel">
                 <div class="nk-title-badge">めざせ！おそらのにゃんこタワー</div>
@@ -674,6 +687,7 @@
               </div>
             </div>
 
+            <!-- リザルト画面 -->
             <div id="nk-result-overlay" class="nk-overlay nk-hidden">
               <div class="nk-panel">
                 <div id="nk-new-record-badge" class="nk-new-record-badge nk-hidden">✨ 最高記録こうしん！ ✨</div>
@@ -709,6 +723,7 @@
           <p class="nk-embed-caption">※ PCはマウスドラッグ＆離して落下（または←→キー＋Space）、スマホは指で左右にスライドして離すだけで遊べます。音は右上の 🔊 ボタンで消音できます。</p>
         </section>
 
+        <!-- ===== ここから開発記録・工夫まとめ ===== -->
         <div class="callout">
           <strong>この記事でまとめていること</strong><br>
           ・物理ゲーム開発で一番ハマった「難しすぎ ↔ 簡単すぎ」のバランス調整<br>
@@ -840,6 +855,7 @@
     (() => {
       'use strict';
 
+      // Canvas roundRect ポリフィル
       if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
         CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
           const rad = Math.min(typeof r === 'number' ? r : 0, w / 2, h / 2);
@@ -853,6 +869,9 @@
         };
       }
 
+      // =========================================================
+      // 1. ワールド定数・目標ゴールライン・全10種類の猫定義
+      // =========================================================
       const WORLD_W = 440;
       const WORLD_H = 680;
       const KOTATSU_X = WORLD_W / 2;
@@ -971,6 +990,46 @@
         return 'こたつ見習い';
       }
 
+      function createMochiVertices(type) {
+        const hw = type.w / 2;
+        const hh = type.h / 2;
+        const botW = hw * type.bottomFlat;
+        const topW = hw * type.topFlat;
+        const isFlat = type.category === 'flat';
+
+        if (isFlat) {
+          return [
+            { x: -botW, y: hh },
+            { x: -hw * 0.94, y: hh * 0.62 },
+            { x: -hw, y: 0 },
+            { x: -hw * 0.88, y: -hh * 0.84 },
+            { x: -topW, y: -hh },
+            { x: topW, y: -hh },
+            { x: hw * 0.88, y: -hh * 0.84 },
+            { x: hw, y: 0 },
+            { x: hw * 0.94, y: hh * 0.62 },
+            { x: botW, y: hh }
+          ];
+        }
+
+        return [
+          { x: -botW, y: hh },
+          { x: -hw * 0.94, y: hh * 0.56 },
+          { x: -hw, y: hh * 0.02 },
+          { x: -hw * 0.86, y: -hh * 0.64 },
+          { x: -topW, y: -hh * 0.91 },
+          { x: 0, y: -hh * 1.04 },
+          { x: topW, y: -hh * 0.91 },
+          { x: hw * 0.86, y: -hh * 0.64 },
+          { x: hw, y: hh * 0.02 },
+          { x: hw * 0.94, y: hh * 0.56 },
+          { x: botW, y: hh }
+        ];
+      }
+
+      // =========================================================
+      // 2. Web Audio API 優しい自作サウンドエンジン
+      // =========================================================
       class SoundEngine {
         constructor() {
           this.ctx = null;
@@ -1002,16 +1061,16 @@
           osc.frequency.setValueAtTime(390, now);
           osc.frequency.exponentialRampToValueAtTime(550, now + 0.05);
           osc.frequency.exponentialRampToValueAtTime(320, now + 0.12);
-          g.gain.setValueAtTime(0.0005, now);
-          g.gain.linearRampToValueAtTime(0.032, now + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0005, now + 0.13);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.11, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
           osc.connect(g);
           g.connect(ctx.destination);
           osc.start(now);
           osc.stop(now + 0.14);
         }
 
-        playLand(category = 'normal', isNiceBalance = false) {
+        playLand(category = 'normal') {
           const ctx = this.ensureCtx();
           if (!ctx) return;
           const now = ctx.currentTime;
@@ -1022,8 +1081,8 @@
           const lowF = category === 'big' ? 120 : category === 'flat' ? 165 : 195;
           soft.frequency.setValueAtTime(lowF, now);
           soft.frequency.exponentialRampToValueAtTime(72, now + 0.08);
-          sg.gain.setValueAtTime(0.035, now);
-          sg.gain.exponentialRampToValueAtTime(0.0005, now + 0.09);
+          sg.gain.setValueAtTime(0.11, now);
+          sg.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
           soft.connect(sg);
           sg.connect(ctx.destination);
           soft.start(now);
@@ -1036,9 +1095,9 @@
           meow.frequency.setValueAtTime(f * 0.92, now + 0.02);
           meow.frequency.exponentialRampToValueAtTime(f * 1.24, now + 0.1);
           meow.frequency.exponentialRampToValueAtTime(f * 1.03, now + 0.2);
-          mg.gain.setValueAtTime(0.0005, now + 0.02);
-          mg.gain.linearRampToValueAtTime(0.024, now + 0.07);
-          mg.gain.exponentialRampToValueAtTime(0.0005, now + 0.21);
+          mg.gain.setValueAtTime(0.001, now + 0.02);
+          mg.gain.linearRampToValueAtTime(0.075, now + 0.07);
+          mg.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
           meow.connect(mg);
           mg.connect(ctx.destination);
           meow.start(now + 0.02);
@@ -1055,9 +1114,9 @@
             osc.type = 'sine';
             const t = now + i * 0.065;
             osc.frequency.setValueAtTime(freq, t);
-            g.gain.setValueAtTime(0.0005, t);
-            g.gain.linearRampToValueAtTime(0.024, t + 0.015);
-            g.gain.exponentialRampToValueAtTime(0.0005, t + 0.22);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.08, t + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
             osc.connect(g);
             g.connect(ctx.destination);
             osc.start(t);
@@ -1078,9 +1137,9 @@
             osc.type = 'triangle';
             const t = now + i * 0.085;
             osc.frequency.setValueAtTime(freq, t);
-            g.gain.setValueAtTime(0.0005, t);
-            g.gain.linearRampToValueAtTime(0.036, t + 0.02);
-            g.gain.exponentialRampToValueAtTime(0.0005, t + 0.34);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.13, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
             osc.connect(g);
             g.connect(ctx.destination);
             osc.start(t);
@@ -1097,9 +1156,9 @@
           osc.type = 'sine';
           osc.frequency.setValueAtTime(420, now);
           osc.frequency.exponentialRampToValueAtTime(210, now + 0.28);
-          g.gain.setValueAtTime(0.0005, now);
-          g.gain.linearRampToValueAtTime(0.032, now + 0.03);
-          g.gain.exponentialRampToValueAtTime(0.0005, now + 0.3);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.11, now + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
           osc.connect(g);
           g.connect(ctx.destination);
           osc.start(now);
@@ -1116,9 +1175,9 @@
             osc.type = 'triangle';
             const t = now + i * 0.13;
             osc.frequency.setValueAtTime(freq, t);
-            g.gain.setValueAtTime(0.0005, t);
-            g.gain.linearRampToValueAtTime(0.028, t + 0.02);
-            g.gain.exponentialRampToValueAtTime(0.0005, t + 0.28);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.1, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
             osc.connect(g);
             g.connect(ctx.destination);
             osc.start(t);
@@ -1129,6 +1188,9 @@
 
       const sound = new SoundEngine();
 
+      // =========================================================
+      // 3. DOM参照・ゲーム状態・Matter.jsセットアップ
+      // =========================================================
       const stageWrap = document.getElementById('nk-stage-wrap');
       const canvas = document.getElementById('nk-game-canvas');
       const ctx = canvas.getContext('2d');
@@ -1173,10 +1235,11 @@
       const resHeightEl = document.getElementById('nk-res-height');
       const resRankEl = document.getElementById('nk-res-rank');
 
-      const hasMatter = typeof window.Matter !== 'undefined' && window.Matter.Engine;
-      const MatterLib = hasMatter ? window.Matter : null;
+      const { Engine, World, Bodies, Body, Events } = Matter;
 
       let engine = null;
+      let kotatsuBody = null;
+
       let gameState = 'TITLE';
       let score = 0;
       let stackedCount = 0;
@@ -1226,18 +1289,19 @@
         isCross: Math.random() > 0.72
       }));
 
+      // =========================================================
+      // 4. ヘルパー・エフェクト・HUD・目標達成処理
+      // =========================================================
       function resizeCanvas() {
         const rect = stageWrap.getBoundingClientRect();
-        const w = Math.max(260, rect.width || 432);
-        const h = Math.max(420, rect.height || 610);
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(w * dpr);
-        canvas.height = Math.floor(h * dpr);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        renderScale = Math.min(w / WORLD_W, h / WORLD_H);
-        offsetX = (w - WORLD_W * renderScale) / 2;
-        offsetY = (h - WORLD_H * renderScale) / 2;
+        renderScale = Math.min(rect.width / WORLD_W, rect.height / WORLD_H);
+        offsetX = (rect.width - WORLD_W * renderScale) / 2;
+        offsetY = (rect.height - WORLD_H * renderScale) / 2;
       }
 
       window.addEventListener('resize', resizeCanvas);
@@ -1254,11 +1318,7 @@
 
       function canvasToWorldX(clientX) {
         const rect = stageWrap.getBoundingClientRect();
-        const w = Math.max(260, rect.width || 432);
-        const h = Math.max(420, rect.height || 610);
-        const sc = Math.min(w / WORLD_W, h / WORLD_H);
-        const ox = (w - WORLD_W * sc) / 2;
-        return (clientX - rect.left - ox) / sc;
+        return (clientX - rect.left - offsetX) / renderScale;
       }
 
       function spawnBubble(x, y, text, style = 'normal') {
@@ -1363,30 +1423,24 @@
         updateGoalPill();
       }
 
-      function getItemRect(item) {
-        const b = item.body;
-        const hw = item.type.w * 0.46;
-        const hh = item.type.h * 0.48;
-        return {
-          left: b.position.x - hw,
-          right: b.position.x + hw,
-          top: b.position.y - hh,
-          bottom: b.position.y + hh
-        };
-      }
-
       function getBridgeSupports(item, items) {
-        const rect = getItemRect(item);
+        const b = item.body;
+        const itemBottom = b.bounds.max.y;
+        const itemLeft = b.bounds.min.x;
+        const itemRight = b.bounds.max.x;
         const supports = [];
 
         for (const other of items) {
           if (other === item || !other.hasTouched) continue;
           const ob = other.body;
-          if (ob.position.y <= item.body.position.y + 8) continue;
+          if (ob.position.y <= b.position.y + 8) continue;
 
-          const oRect = getItemRect(other);
-          const verticalTouch = rect.bottom >= oRect.top - 10 && rect.bottom <= oRect.top + other.type.h * 0.65;
-          const overlapX = Math.min(rect.right, oRect.right) - Math.max(rect.left, oRect.left);
+          const otherTop = ob.bounds.min.y;
+          const otherLeft = ob.bounds.min.x;
+          const otherRight = ob.bounds.max.x;
+
+          const verticalTouch = itemBottom >= otherTop - 10 && itemBottom <= otherTop + other.type.h * 0.65;
+          const overlapX = Math.min(itemRight, otherRight) - Math.max(itemLeft, otherLeft);
 
           if (verticalTouch && overlapX >= 6) {
             supports.push(other);
@@ -1402,7 +1456,7 @@
           if (s.body.position.x > maxX) maxX = s.body.position.x;
         }
 
-        if (maxX - minX >= 30 && minX < item.body.position.x - 4 && maxX > item.body.position.x + 4) {
+        if (maxX - minX >= 30 && minX < b.position.x - 4 && maxX > b.position.x + 4) {
           return supports;
         }
         return [];
@@ -1435,161 +1489,69 @@
         }
       }
 
-      function setBodyStatic(item, isStatic) {
-        if (hasMatter && engine) {
-          MatterLib.Body.setStatic(item.body, isStatic);
-        } else {
-          item.body.isStatic = isStatic;
-        }
-      }
-
-      function setBodyPos(item, x, y) {
-        if (hasMatter && engine) {
-          MatterLib.Body.setPosition(item.body, { x, y });
-        } else {
-          item.body.position.x = x;
-          item.body.position.y = y;
-        }
-      }
-
-      function setBodyVel(item, vx, vy) {
-        if (hasMatter && engine) {
-          MatterLib.Body.setVelocity(item.body, { x: vx, y: vy });
-        } else {
-          item.body.velocity.x = vx;
-          item.body.velocity.y = vy;
-        }
-      }
-
-      function setBodyAngle(item, angle) {
-        if (hasMatter && engine) {
-          MatterLib.Body.setAngle(item.body, angle);
-        } else {
-          item.body.angle = angle;
-        }
-      }
-
-      function setBodyAngVel(item, angVel) {
-        if (hasMatter && engine) {
-          MatterLib.Body.setAngularVelocity(item.body, angVel);
-        } else {
-          item.body.angularVelocity = angVel;
-        }
-      }
-
+      // =========================================================
+      // 5. 物理ワールド・ゲーム進行
+      // =========================================================
       function initPhysicsWorld() {
-        if (hasMatter) {
-          const { Engine, World, Bodies, Body, Events } = MatterLib;
-          if (engine) {
-            World.clear(engine.world, false);
-            Engine.clear(engine);
-          }
-
-          engine = Engine.create({
-            positionIterations: 14,
-            velocityIterations: 12
-          });
-          engine.gravity.y = 0.78;
-
-          const kotatsuBody = Bodies.rectangle(KOTATSU_X, KOTATSU_Y, KOTATSU_W, KOTATSU_H, {
-            isStatic: true,
-            friction: 1.0,
-            frictionStatic: 2.6,
-            restitution: 0.0,
-            label: 'kotatsu'
-          });
-
-          const guardY = KOTATSU_TOP_Y - ZABUTON_H / 2 + 3;
-          const guardLeftX = KOTATSU_X - KOTATSU_W / 2 + ZABUTON_W / 2 - 4;
-          const guardRightX = KOTATSU_X + KOTATSU_W / 2 - ZABUTON_W / 2 + 4;
-
-          const zabutonOpts = {
-            isStatic: true,
-            chamfer: { radius: 8 },
-            friction: 1.0,
-            frictionStatic: 2.8,
-            restitution: 0.0,
-            label: 'kotatsu'
-          };
-
-          const zabutonLeft = Bodies.rectangle(guardLeftX, guardY, ZABUTON_W, ZABUTON_H, zabutonOpts);
-          const zabutonRight = Bodies.rectangle(guardRightX, guardY, ZABUTON_W, ZABUTON_H, zabutonOpts);
-          Body.setAngle(zabutonLeft, 0.16);
-          Body.setAngle(zabutonRight, -0.16);
-
-          World.add(engine.world, [kotatsuBody, zabutonLeft, zabutonRight]);
-
-          Events.on(engine, 'collisionStart', (event) => {
-            if (gameState === 'GAMEOVER') return;
-            for (const pair of event.pairs) {
-              const a = pair.bodyA;
-              const b = pair.bodyB;
-              const itemA = a.nyankoItem || null;
-              const itemB = b.nyankoItem || null;
-              const aIsGround = a.label === 'kotatsu';
-              const bIsGround = b.label === 'kotatsu';
-
-              if (itemA && !itemA.hasTouched && (bIsGround || (itemB && itemB.hasTouched))) {
-                onItemFirstTouch(itemA, bIsGround ? null : itemB);
-              }
-              if (itemB && !itemB.hasTouched && (aIsGround || (itemA && itemA.hasTouched))) {
-                onItemFirstTouch(itemB, aIsGround ? null : itemA);
-              }
-            }
-          });
-        } else {
-          engine = { fallback: true };
+        if (engine) {
+          World.clear(engine.world, false);
+          Engine.clear(engine);
         }
-      }
 
-      function stepFallbackPhysics() {
-        const kotatsuLeft = KOTATSU_X - KOTATSU_W / 2 + 12;
-        const kotatsuRight = KOTATSU_X + KOTATSU_W / 2 - 12;
+        engine = Engine.create({
+          positionIterations: 14,
+          velocityIterations: 12
+        });
+        engine.gravity.y = 0.78;
 
-        for (let i = 0; i < stackedItems.length; i++) {
-          const item = stackedItems[i];
-          if (item.isAnchored) continue;
-          const b = item.body;
-          b.velocity.y = Math.min(6.2, b.velocity.y + 0.42);
-          b.position.x += b.velocity.x;
-          b.position.y += b.velocity.y;
-          b.angle += b.angularVelocity;
-          b.velocity.x *= 0.92;
-          b.angularVelocity *= 0.9;
+        kotatsuBody = Bodies.rectangle(KOTATSU_X, KOTATSU_Y, KOTATSU_W, KOTATSU_H, {
+          isStatic: true,
+          friction: 1.0,
+          frictionStatic: 3.2,
+          restitution: 0.0,
+          label: 'kotatsu'
+        });
 
-          const hh = item.type.h / 2;
-          const hw = item.type.w * 0.42;
+        const guardY = KOTATSU_TOP_Y - ZABUTON_H / 2 + 3;
+        const guardLeftX = KOTATSU_X - KOTATSU_W / 2 + ZABUTON_W / 2 - 4;
+        const guardRightX = KOTATSU_X + KOTATSU_W / 2 - ZABUTON_W / 2 + 4;
 
-          if (b.position.y + hh >= KOTATSU_TOP_Y && b.position.x >= kotatsuLeft && b.position.x <= kotatsuRight && b.position.y < KOTATSU_TOP_Y + 18) {
-            b.position.y = KOTATSU_TOP_Y - hh;
-            b.velocity.y = 0;
-            if (!item.hasTouched) {
-              onItemFirstTouch(item, null);
+        const zabutonOpts = {
+          isStatic: true,
+          chamfer: { radius: 8 },
+          friction: 1.0,
+          frictionStatic: 3.4,
+          restitution: 0.0,
+          label: 'kotatsu'
+        };
+
+        const zabutonLeft = Bodies.rectangle(guardLeftX, guardY, ZABUTON_W, ZABUTON_H, zabutonOpts);
+        const zabutonRight = Bodies.rectangle(guardRightX, guardY, ZABUTON_W, ZABUTON_H, zabutonOpts);
+        Body.setAngle(zabutonLeft, 0.20);
+        Body.setAngle(zabutonRight, -0.20);
+
+        World.add(engine.world, [kotatsuBody, zabutonLeft, zabutonRight]);
+
+        Events.on(engine, 'collisionStart', (event) => {
+          if (gameState === 'GAMEOVER') return;
+
+          for (const pair of event.pairs) {
+            const a = pair.bodyA;
+            const b = pair.bodyB;
+            const itemA = a.nyankoItem || null;
+            const itemB = b.nyankoItem || null;
+
+            const aIsGround = (a.label === 'kotatsu');
+            const bIsGround = (b.label === 'kotatsu');
+
+            if (itemA && !itemA.hasTouched && (bIsGround || (itemB && itemB.hasTouched))) {
+              onItemFirstTouch(itemA, bIsGround ? null : itemB);
+            }
+            if (itemB && !itemB.hasTouched && (aIsGround || (itemA && itemA.hasTouched))) {
+              onItemFirstTouch(itemB, aIsGround ? null : itemA);
             }
           }
-
-          for (let j = 0; j < stackedItems.length; j++) {
-            if (i === j) continue;
-            const other = stackedItems[j];
-            if (!other.hasTouched) continue;
-            const ob = other.body;
-            const ohh = other.type.h / 2;
-            const ohw = other.type.w * 0.44;
-            const dx = b.position.x - ob.position.x;
-
-            if (Math.abs(dx) < hw + ohw && b.position.y + hh >= ob.position.y - ohh && b.position.y + hh <= ob.position.y + ohh * 0.6 && b.velocity.y >= 0) {
-              b.position.y = ob.position.y - ohh - hh;
-              b.velocity.y = 0;
-              const edgeRatio = dx / Math.max(1, ohw);
-              if (!item.type.category || item.type.category !== 'flat') {
-                b.angularVelocity += edgeRatio * 0.004;
-              }
-              if (!item.hasTouched) {
-                onItemFirstTouch(item, other);
-              }
-            }
-          }
-        }
+        });
       }
 
       function onItemFirstTouch(item, supportItem) {
@@ -1605,18 +1567,18 @@
 
         if (isFlat && supportItem) {
           isFlatStabilize = true;
-          setBodyVel(item, item.body.velocity.x * 0.18, item.body.velocity.y * 0.35);
-          setBodyAngVel(item, item.body.angularVelocity * 0.15);
+          Body.setVelocity(item.body, { x: item.body.velocity.x * 0.14, y: item.body.velocity.y * 0.32 });
+          Body.setAngularVelocity(item.body, item.body.angularVelocity * 0.14);
 
           for (const other of stackedItems) {
             if (other === item || !other.hasTouched || other.isAnchored) continue;
             const dx = Math.abs(other.body.position.x - item.body.position.x);
             const dy = other.body.position.y - item.body.position.y;
             if (dy > 4 && dy < 95 && dx < (item.type.w + other.type.w) * 0.52) {
-              setBodyVel(other, other.body.velocity.x * 0.2, other.body.velocity.y * 0.45);
-              setBodyAngVel(other, other.body.angularVelocity * 0.18);
+              Body.setVelocity(other.body, { x: other.body.velocity.x * 0.18, y: other.body.velocity.y * 0.42 });
+              Body.setAngularVelocity(other.body, other.body.angularVelocity * 0.16);
               if (Math.abs(other.body.angle) > 0.03 && Math.abs(other.body.angle) < 0.55) {
-                setBodyAngle(other, other.body.angle * 0.82);
+                Body.setAngle(other.body, other.body.angle * 0.82);
               }
             }
           }
@@ -1629,16 +1591,16 @@
           if (!supportItem.isAnchored && Math.abs(supAngle) >= 0.065 && ((supAngle > 0 && dx < -5) || (supAngle < 0 && dx > 5))) {
             isRecoverBalance = true;
             const pullBack = -Math.sign(supAngle) * Math.min(0.055, Math.abs(supAngle) * 0.16);
-            setBodyAngVel(supportItem, supportItem.body.angularVelocity * 0.2 + pullBack);
-            setBodyVel(supportItem, supportItem.body.velocity.x * 0.3, supportItem.body.velocity.y * 0.5);
-            setBodyVel(item, item.body.velocity.x * 0.25, item.body.velocity.y * 0.4);
-            setBodyAngVel(item, item.body.angularVelocity * 0.25);
+            Body.setAngularVelocity(supportItem.body, supportItem.body.angularVelocity * 0.2 + pullBack);
+            Body.setVelocity(supportItem.body, { x: supportItem.body.velocity.x * 0.28, y: supportItem.body.velocity.y * 0.48 });
+            Body.setVelocity(item.body, { x: item.body.velocity.x * 0.22, y: item.body.velocity.y * 0.4 });
+            Body.setAngularVelocity(item.body, item.body.angularVelocity * 0.22);
 
             for (const other of stackedItems) {
               if (other === item || other === supportItem || !other.hasTouched || other.isAnchored) continue;
               const dist = Math.hypot(other.body.position.x - supportItem.body.position.x, other.body.position.y - supportItem.body.position.y);
-              if (dist < 110 && Math.sign(other.body.angle) === Math.sign(supAngle)) {
-                setBodyAngVel(other, other.body.angularVelocity * 0.35 + pullBack * 0.45);
+              if (dist < 105 && Math.sign(other.body.angle) === Math.sign(supAngle)) {
+                Body.setAngularVelocity(other.body, other.body.angularVelocity * 0.28 + pullBack * 0.35);
               }
             }
           } else if (!isFlatStabilize) {
@@ -1657,7 +1619,7 @@
           updateHUD();
         }
 
-        sound.playLand(item.type.category, isRecoverBalance || isFlatStabilize || isNiceBalance);
+        sound.playLand(item.type.category);
         const word = isRecoverBalance
           ? '⚖️ナイス修正！ +80'
           : isFlatStabilize
@@ -1694,78 +1656,25 @@
         updateHUD();
       }
 
-      function createFallbackBody(x, y, type) {
-        return {
-          position: { x, y },
-          velocity: { x: 0, y: 1.5 },
-          angle: 0,
-          angularVelocity: 0,
-          isStatic: false,
-          bounds: {
-            min: { x: x - type.w / 2, y: y - type.h / 2 },
-            max: { x: x + type.w / 2, y: y + type.h / 2 }
-          }
-        };
-      }
-
       function dropCurrentItem() {
         if (gameState !== 'READY' || !currentType) return;
 
         const t = currentType;
-        let body = null;
-        let drawOffsetY = 0;
+        const verts = createMochiVertices(t);
+        const body = Bodies.fromVertices(aimX, dropLineY, [verts], {
+          density: t.density,
+          friction: 1.0,
+          frictionStatic: 3.2,
+          frictionAir: 0.025,
+          restitution: 0.0,
+          label: 'nyanko'
+        });
 
-        if (hasMatter && engine) {
-          const { Bodies, Body, World } = MatterLib;
-          const hw = t.w / 2;
-          const hh = t.h / 2;
-          const botW = hw * t.bottomFlat;
-          const topW = hw * t.topFlat;
-          const isFlat = t.category === 'flat';
-          const verts = isFlat
-            ? [
-                { x: -botW, y: hh },
-                { x: -hw * 0.94, y: hh * 0.62 },
-                { x: -hw, y: 0 },
-                { x: -hw * 0.88, y: -hh * 0.84 },
-                { x: -topW, y: -hh },
-                { x: topW, y: -hh },
-                { x: hw * 0.88, y: -hh * 0.84 },
-                { x: hw, y: 0 },
-                { x: hw * 0.94, y: hh * 0.62 },
-                { x: botW, y: hh }
-              ]
-            : [
-                { x: -botW, y: hh },
-                { x: -hw * 0.94, y: hh * 0.56 },
-                { x: -hw, y: hh * 0.02 },
-                { x: -hw * 0.86, y: -hh * 0.64 },
-                { x: -topW, y: -hh * 0.91 },
-                { x: 0, y: -hh * 1.04 },
-                { x: topW, y: -hh * 0.91 },
-                { x: hw * 0.86, y: -hh * 0.64 },
-                { x: hw, y: hh * 0.02 },
-                { x: hw * 0.94, y: hh * 0.56 },
-                { x: botW, y: hh }
-              ];
+        const boundsMidY = (body.bounds.min.y + body.bounds.max.y) / 2;
+        const drawOffsetY = boundsMidY - body.position.y;
 
-          body = Bodies.fromVertices(aimX, dropLineY, [verts], {
-            density: t.density,
-            friction: 1.0,
-            frictionStatic: 2.8,
-            frictionAir: 0.022,
-            restitution: 0.0,
-            label: 'nyanko'
-          });
-          const boundsMidY = (body.bounds.min.y + body.bounds.max.y) / 2;
-          drawOffsetY = boundsMidY - body.position.y;
-          Body.setAngle(body, getAimAngle());
-          Body.setAngularVelocity(body, 0);
-          World.add(engine.world, body);
-        } else {
-          body = createFallbackBody(aimX, dropLineY, t);
-          body.angle = getAimAngle();
-        }
+        Body.setAngle(body, getAimAngle());
+        Body.setAngularVelocity(body, 0);
 
         const item = {
           body,
@@ -1783,6 +1692,7 @@
         };
         body.nyankoItem = item;
 
+        World.add(engine.world, body);
         stackedItems.push(item);
         activeDropItem = item;
         gameState = 'DROPPING';
@@ -1883,6 +1793,9 @@
         }, 550);
       }
 
+      // =========================================================
+      // 5.5 入力イベント（片手ドラッグ＆枠外リリース対応）
+      // =========================================================
       canvas.addEventListener('pointerdown', (e) => {
         if (gameState !== 'READY') return;
         e.preventDefault();
@@ -1934,6 +1847,9 @@
         muteBtn.textContent = sound.muted ? '🔇' : '🔊';
       });
 
+      // =========================================================
+      // 6. 絵本風ベクター描画（全10種類の可愛い猫）
+      // =========================================================
       function drawCat(c, x, y, angle, type, mood, time, tailSeed = 0, blinkSeed = 0, squish = 0, offsetYLocal = 0, isAnchored = false) {
         c.save();
         c.translate(x, y);
@@ -2312,6 +2228,9 @@
         nextCtx.restore();
       }
 
+      // =========================================================
+      // 7. 背景・目標ライン・右端メーター・こたつ描画
+      // =========================================================
       function lerpColor(hex1, hex2, t) {
         const c1 = parseInt(hex1.slice(1), 16);
         const c2 = parseInt(hex2.slice(1), 16);
@@ -2394,6 +2313,7 @@
         drawCloud(315 + Math.cos(globalTime * 0.3) * 12, 275, 0.8, 0.72);
         drawCloud(96 + Math.sin(globalTime * 0.25 + 1) * 12, 185, 0.75, 0.45);
 
+        // ☀️ 太陽
         const sunY = cmToWorldY(100) - 24;
         ctx.save();
         ctx.translate(328, sunY);
@@ -2434,6 +2354,7 @@
         ctx.fill();
         ctx.restore();
 
+        // 🌙 お月さま
         const moonY = cmToWorldY(200) - 22;
         ctx.save();
         ctx.translate(96, moonY);
@@ -2454,6 +2375,7 @@
         ctx.fill();
         ctx.restore();
 
+        // ⭐ 一番星
         const starY = cmToWorldY(310) - 26;
         ctx.save();
         ctx.translate(326, starY);
@@ -2472,6 +2394,7 @@
         ctx.stroke();
         ctx.restore();
 
+        // 🪐 宇宙ゴール土星
         const saturnY = cmToWorldY(430) - 34;
         ctx.save();
         ctx.translate(112, saturnY);
@@ -2497,6 +2420,7 @@
         ctx.beginPath(); ctx.ellipse(0, 0, 48, 13, 0, 0, Math.PI); ctx.stroke();
         ctx.restore();
 
+        // 和室フレーム
         const roomTopY = 395;
         ctx.fillStyle = 'rgba(255, 251, 242, 0.86)';
         ctx.strokeStyle = '#c49b6c';
@@ -2692,8 +2616,8 @@
         ctx.restore();
 
         [
-          { zx: left + ZABUTON_W / 2 - 4, rot: 0.16 },
-          { zx: left + KOTATSU_W - ZABUTON_W / 2 + 4, rot: -0.16 }
+          { zx: left + ZABUTON_W / 2 - 4, rot: 0.20 },
+          { zx: left + KOTATSU_W - ZABUTON_W / 2 + 4, rot: -0.20 }
         ].forEach(({ zx, rot }) => {
           const zy = top - ZABUTON_H / 2 + 3;
           ctx.save();
@@ -2860,6 +2784,9 @@
         titleCatCtx.restore();
       }
 
+      // =========================================================
+      // 8. メイン更新＆描画ループ（端の滑り抑制＆雪崩緩和調整済み）
+      // =========================================================
       function update() {
         globalTime += 1 / 60;
 
@@ -2869,11 +2796,7 @@
         }
 
         if (!engine) return;
-        if (hasMatter && engine.world) {
-          MatterLib.Engine.update(engine, 1000 / 60);
-        } else {
-          stepFallbackPhysics();
-        }
+        Engine.update(engine, 1000 / 60);
 
         const kotatsuLeftEdge = KOTATSU_X - KOTATSU_W / 2;
         const kotatsuRightEdge = KOTATSU_X + KOTATSU_W / 2;
@@ -2903,7 +2826,7 @@
               if (!hasSupportBelow) {
                 item.isAnchored = false;
                 item.anchorTicks = 0;
-                setBodyStatic(item, false);
+                Body.setStatic(b, false);
               }
             }
             if (item.isAnchored) continue;
@@ -2912,14 +2835,15 @@
           const tilt = b.angle;
           const absTilt = Math.abs(tilt);
 
-          const inLeftEdgeZone = b.position.x <= kotatsuLeftEdge + 72;
-          const inRightEdgeZone = b.position.x >= kotatsuRightEdge - 72;
+          // 端付近で外側へずり落ちる動きを少し強めに抑える
+          const inLeftEdgeZone = b.position.x <= kotatsuLeftEdge + 88;
+          const inRightEdgeZone = b.position.x >= kotatsuRightEdge - 88;
           if (inLeftEdgeZone && b.velocity.x < 0) {
-            setBodyVel(item, b.velocity.x * 0.65, b.velocity.y);
-            if (b.angularVelocity < 0) setBodyAngVel(item, b.angularVelocity * 0.68);
+            Body.setVelocity(b, { x: b.velocity.x * 0.48, y: b.velocity.y });
+            if (b.angularVelocity < 0) Body.setAngularVelocity(b, b.angularVelocity * 0.58);
           } else if (inRightEdgeZone && b.velocity.x > 0) {
-            setBodyVel(item, b.velocity.x * 0.65, b.velocity.y);
-            if (b.angularVelocity > 0) setBodyAngVel(item, b.angularVelocity * 0.68);
+            Body.setVelocity(b, { x: b.velocity.x * 0.48, y: b.velocity.y });
+            if (b.angularVelocity > 0) Body.setAngularVelocity(b, b.angularVelocity * 0.58);
           }
 
           let upperCount = 0;
@@ -2949,10 +2873,10 @@
           }
 
           if (hasFlatAbove) {
-            setBodyVel(item, b.velocity.x * 0.84, b.velocity.y);
-            setBodyAngVel(item, b.angularVelocity * 0.82);
+            Body.setVelocity(b, { x: b.velocity.x * 0.78, y: b.velocity.y });
+            Body.setAngularVelocity(b, b.angularVelocity * 0.78);
             if (absTilt > 0.03 && absTilt < 0.55) {
-              setBodyAngVel(item, b.angularVelocity - Math.sign(tilt) * 0.0014);
+              Body.setAngularVelocity(b, b.angularVelocity - Math.sign(tilt) * 0.0016);
             }
           }
 
@@ -2960,19 +2884,20 @@
             const avgDx = upperWeightedDx / upperCount;
             if ((tilt > 0 && avgDx < -4) || (tilt < 0 && avgDx > 4)) {
               const leverage = Math.min(1.0, Math.abs(avgDx) / (item.type.w * 0.45));
-              const restoreTorque = -Math.sign(tilt) * (0.0022 + leverage * 0.0042);
-              setBodyAngVel(item, b.angularVelocity * 0.88 + restoreTorque);
-              setBodyVel(item, b.velocity.x * 0.84, b.velocity.y);
+              const restoreTorque = -Math.sign(tilt) * (0.0024 + leverage * 0.0044);
+              Body.setAngularVelocity(b, b.angularVelocity * 0.85 + restoreTorque);
+              Body.setVelocity(b, { x: b.velocity.x * 0.80, y: b.velocity.y });
             }
           }
 
-          if (heightFromKotatsu > 70 && sideSupportCount === 0 && upperCount > 0 && item.type.category !== 'flat' && !hasFlatAbove) {
-            const heightFactor = Math.min(2.0, (heightFromKotatsu - 70) / 120);
-            const leanDir = absTilt > 0.012
+          // 雪崩連鎖になりにくいよう、1本柱の自然な傾きは控えめに調整
+          if (heightFromKotatsu > 85 && sideSupportCount === 0 && upperCount > 0 && item.type.category !== 'flat' && !hasFlatAbove) {
+            const heightFactor = Math.min(1.5, (heightFromKotatsu - 85) / 150);
+            const leanDir = absTilt > 0.015
               ? Math.sign(tilt)
               : Math.sin(item.tailSeed * 3.1 + globalTime * 1.4) >= 0 ? 1 : -1;
-            const swayTorque = leanDir * (0.00075 + absTilt * 0.0038) * heightFactor;
-            setBodyAngVel(item, b.angularVelocity + swayTorque);
+            const swayTorque = leanDir * (0.00045 + absTilt * 0.0026) * heightFactor;
+            Body.setAngularVelocity(b, b.angularVelocity + swayTorque);
           }
         }
 
@@ -2992,7 +2917,7 @@
           }
 
           if (body.velocity.y > 6.2) {
-            setBodyVel(item, body.velocity.x, 6.2);
+            Body.setVelocity(body, { x: body.velocity.x, y: 6.2 });
           }
 
           if (body.position.y > FALL_LIMIT_Y) {
@@ -3006,20 +2931,23 @@
 
             const isFlat = item.type.category === 'flat';
             const tilt = Math.abs(body.angle);
-            const damp = isFlat ? 0.86 : (tilt < 0.08 ? 0.94 : 0.975);
-            setBodyAngVel(item, body.angularVelocity * damp);
-            if (isFlat) {
-              setBodyVel(item, body.velocity.x * 0.88, body.velocity.y);
-            }
+            const nearEdge = body.position.x <= kotatsuLeftEdge + 92 || body.position.x >= kotatsuRightEdge - 92;
+
+            // 横滑り・角速度減衰を少し強めて、端や微動でのずるずる滑りを抑制
+            const angDamp = isFlat ? 0.84 : (nearEdge ? 0.88 : (tilt < 0.08 ? 0.91 : 0.95));
+            const vxDamp = isFlat ? 0.84 : (nearEdge ? 0.84 : 0.94);
+            Body.setAngularVelocity(body, body.angularVelocity * angDamp);
+            Body.setVelocity(body, { x: body.velocity.x * vxDamp, y: body.velocity.y });
 
             const spd = Math.hypot(body.velocity.x, body.velocity.y);
             const angVel = Math.abs(body.angularVelocity);
 
-            if (spd < 0.16 && angVel < 0.009 && tilt < 0.14) {
-              setBodyVel(item, body.velocity.x * 0.85, body.velocity.y * 0.85);
+            if (spd < 0.24 && angVel < 0.014 && tilt < 0.18) {
+              Body.setVelocity(body, { x: body.velocity.x * 0.78, y: body.velocity.y * 0.85 });
+              Body.setAngularVelocity(body, body.angularVelocity * 0.82);
             }
 
-            if (spd < 0.9 && angVel < 0.04) {
+            if (spd < 0.95 && angVel < 0.045) {
               item.stableTicks = Math.min(30, item.stableTicks + 1);
             } else {
               item.stableTicks = Math.max(0, item.stableTicks - 2);
@@ -3029,7 +2957,7 @@
               highestStableY = topY;
             }
 
-            if (angVel > 0.032 || tilt > 0.24 || spd > 2.2) {
+            if (angVel > 0.036 || tilt > 0.26 || spd > 2.4) {
               item.mood = 'panic';
             } else {
               item.mood = 'happy';
@@ -3045,17 +2973,17 @@
               if (item.anchorTicks >= requiredAnchorTicks) {
                 item.isAnchored = true;
                 item.squish = 0.65;
-                setBodyVel(item, 0, 0);
-                setBodyAngVel(item, 0);
-                setBodyStatic(item, true);
+                Body.setVelocity(body, { x: 0, y: 0 });
+                Body.setAngularVelocity(body, 0);
+                Body.setStatic(body, true);
 
                 for (const sup of bridgeSupports) {
                   if (!sup.isAnchored) {
-                    const velScale = isFlat ? 0.08 : 0.25;
-                    setBodyVel(sup, sup.body.velocity.x * velScale, sup.body.velocity.y * 0.3);
-                    setBodyAngVel(sup, sup.body.angularVelocity * velScale);
+                    const velScale = isFlat ? 0.08 : 0.22;
+                    Body.setVelocity(sup.body, { x: sup.body.velocity.x * velScale, y: sup.body.velocity.y * 0.3 });
+                    Body.setAngularVelocity(sup.body, sup.body.angularVelocity * velScale);
                     if (isFlat && Math.abs(sup.body.angle) > 0.03 && Math.abs(sup.body.angle) < 0.5) {
-                      setBodyAngle(sup, sup.body.angle * 0.85);
+                      Body.setAngle(sup.body, sup.body.angle * 0.85);
                     }
                   }
                 }
@@ -3098,9 +3026,7 @@
               activeDropItem = null;
             }
 
-            if (hasMatter && engine && engine.world) {
-              MatterLib.World.remove(engine.world, fallen.body);
-            }
+            World.remove(engine.world, fallen.body);
             stackedItems.splice(idx, 1);
 
             lives = Math.max(0, lives - 1);
@@ -3148,9 +3074,7 @@
 
       function render() {
         const rect = stageWrap.getBoundingClientRect();
-        const w = Math.max(260, rect.width || 432);
-        const h = Math.max(420, rect.height || 610);
-        ctx.clearRect(0, 0, w, h);
+        ctx.clearRect(0, 0, rect.width, rect.height);
 
         ctx.save();
         ctx.translate(offsetX, offsetY);
@@ -3190,12 +3114,8 @@
       }
 
       function loop() {
-        try {
-          update();
-          render();
-        } catch (err) {
-          console.error('Nyanko Tower loop error:', err);
-        }
+        update();
+        render();
         requestAnimationFrame(loop);
       }
 
@@ -3205,10 +3125,9 @@
         loop();
       }
 
-      if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      if (document.readyState === 'complete') {
         boot();
       } else {
-        window.addEventListener('DOMContentLoaded', boot);
         window.addEventListener('load', boot);
       }
     })();
