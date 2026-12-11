@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>属人化した2日の経理作業をExcel VBA×Geminiで半日＆ミスゼロに！PC・サーバー負荷を下げる軽量化の実体験 | FreeCloudNote</title>
+  <meta name="description" content="バラバラで属人化していた経理入力を1枚のExcelマスター表に統一し、請求書発行・財務経理報告書・売上報告書への転記をVBAで一括自動化。GeminiのコードはPCスペックやサーバー負荷を考慮しないため、実機検証と軽量化アイデアの逆提案で2日の作業を半日・ミスゼロにした実体験を仮想表と図解付きで解説します。">
+  <link rel="canonical" href="https://freecloudnote.com/posts/2026-12-11-accounting-automation-gemini.html">
+  <meta property="og:title" content="属人化した2日の経理作業をExcel VBA×Geminiで半日＆ミスゼロに！PC・サーバー負荷を下げる軽量化の実体験 | FreeCloudNote">
+  <meta property="og:description" content="全体構成は自分で設計し、実装はすべてExcel VBAでGeminiに生成依頼。PCスペックやサーバー負荷を意識した「軽量化のための検証と逆提案」で2日の経理作業を半日＆ミスゼロにした記録です。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://freecloudnote.com/posts/2026-12-11-accounting-automation-gemini.html">
+  <meta property="og:image" content="https://freecloudnote.com/images/accounting-before-after.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/my-blog_favicon.svg" type="image/svg+xml">
+  <style>
+    .article-body p {
+      margin-bottom: 18px;
+    }
+    .article-body li {
+      margin-bottom: 8px;
+    }
+    .article-body h2 {
+      margin-top: 36px;
+    }
+    .article-body h3 {
+      margin-top: 24px;
+      font-size: 1.08rem;
+      color: #0f172a;
+    }
+    .tip-box {
+      background: #f0f9ff;
+      border-left: 4px solid #2563eb;
+      padding: 14px 16px;
+      border-radius: 6px;
+      margin: 20px 0;
+      font-size: 0.95rem;
+    }
+    .warn-box {
+      background: #fff7ed;
+      border-left: 4px solid #ea580c;
+      padding: 14px 16px;
+      border-radius: 6px;
+      margin: 20px 0;
+      font-size: 0.95rem;
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin: 20px 0 24px;
+    }
+    .result-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+    .result-label {
+      font-size: 0.82rem;
+      color: #475569;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .result-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #1d4ed8;
+    }
+    .result-sub {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 4px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 22px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+    }
+    .sheet-bar {
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sheet-badge {
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .sheet-badge.out {
+      background: #0d9488;
+    }
+    .sheet-badge.perf {
+      background: #d97706;
+    }
+    table.demo-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 560px;
+    }
+    table.demo-table th,
+    table.demo-table td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    table.demo-table.wrap-cell td {
+      white-space: normal;
+      line-height: 1.55;
+    }
+    table.demo-table th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 700;
+    }
+    table.demo-table td.num,
+    table.demo-table th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    table.demo-table tr.total-row td {
+      background: #eff6ff;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+    pre.code-block {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 18px 20px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      margin: 16px 0 22px;
+      border: 1px solid #1e293b;
+    }
+    pre.code-block code {
+      background: none;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+    .code-comment {
+      color: #94a3b8;
+    }
+    .code-kw {
+      color: #38bdf8;
+    }
+    .code-str {
+      color: #86efac;
+    }
+    .prompt-box {
+      background: #0f172a;
+      color: #f1f5f9;
+      padding: 16px 18px;
+      border-radius: 10px;
+      border-left: 4px solid #38bdf8;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      margin: 16px 0 22px;
+    }
+    .fig-box {
+      margin: 24px 0;
+      text-align: center;
+    }
+    .fig-box img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+    .fig-box figcaption {
+      font-size: 0.84rem;
+      color: #64748b;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a class="site-title" href="/">Free<span>Cloud</span>Note</a>
+      <nav>
+        <a href="/">記事一覧</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-wrap">
+      <a class="back-link" href="/">← 記事一覧に戻る</a>
+      <div class="post-meta">
+        <span>2026-12-11</span>
+        <span class="tag">AI活用・Excel VBA</span>
+      </div>
+      <h1>属人化した2日の経理作業をExcel VBA×Geminiで半日＆ミスゼロに！PC・サーバー負荷を下げる軽量化の実体験</h1>
+
+      <div class="article-body">
+        <p>普段このブログでは Azure や Python を使ったクラウド開発の記録を書いていますが、会社の現場ではセキュリティ規定の関係でクラウドを自由に使えないことも多く、結局いちばん強い武器になるのは<strong>どの職場にも入っている Excel（VBA）</strong>だったりします。</p>
+
+        <p>今回、社内で属人化していた毎月の経理処理を<strong>すべて Excel VBA × Gemini</strong> で仕組み化し直したところ、<strong>これまで丸2日かかっていた作業が半日まで短縮され、手作業によるケアレスミスもゼロ</strong>になりました。</p>
+
+        <div class="result-grid">
+          <div class="result-card">
+            <div class="result-label">毎月の処理時間</div>
+            <div class="result-value">2日 → 半日</div>
+            <div class="result-sub">約75%の作業時間を短縮</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label">転記・入力ミス</div>
+            <div class="result-value">ゼロ件</div>
+            <div class="result-sub">手作業コピペを完全廃止</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label">実装ツール</div>
+            <div class="result-value">すべてVBA</div>
+            <div class="result-sub">社内Excel環境だけで完結</div>
+          </div>
+        </div>
+
+        <p>実際にやってみて痛感したのは、<strong>「GeminiにVBAを書いてもらうだけでは終わらない」</strong>ということです。AIは構文として正しいコードは書きますが、<strong>職場のPCスペックや社内ファイルサーバーの負荷までは考慮してくれません。</strong></p>
+
+        <p>この記事では、社内の実データは完全に伏せた<strong>仮想の経理表</strong>を使って、全体設計から<strong>「いかに処理を軽くするか」を人間が検証してGeminiへ逆提案したポイント</strong>までまとめます。</p>
+
+        <figure class="fig-box">
+          <img src="/images/accounting-before-after.png" alt="経理処理の効率化 BeforeからAfterへの全体図解">
+          <figcaption>図1. 改善前（バラバラ入力＆手動転記）から改善後（一元化＆VBA一括自動処理）への変化</figcaption>
+        </figure>
+
+        <h2>1. 改善前の課題：属人化と「同じ数字を3回打つ」手間</h2>
+        <p>改善前の経理処理には、次の3つの大きな課題がありました。</p>
+        <ul>
+          <li><strong>入力作業が属人化していた：</strong>担当者ごとに別々のExcelファイルや書式で個別入力しており、全体の流れが見えにくい状態だった。</li>
+          <li><strong>3つの帳票へ毎回バラバラに手作業転記：</strong>元データをもとに、①請求書の発行、②財務経理への報告書、③売上報告書へそれぞれ手作業で転記していた。</li>
+          <li><strong>丸2日かかるうえにケアレスミスが怖い：</strong>締め作業だけで丸2日かかり、転記漏れや桁違いを防ぐための目視確認に多大な神経を使っていた。</li>
+        </ul>
+
+        <h2>2. 全体の構成：仮想データで見る「1入力 → 3帳票へVBA一括転記」</h2>
+        <p>まずは個人開発で身につけた設計手順と同じく、<strong>全体のデータ構造と流れを自分で整理</strong>しました。バラバラだった入力を<strong>1枚の「取引マスター表」</strong>に集約し、そこからVBAで3つの帳票へ一括出力する設計です。</p>
+
+        <p style="font-size: 0.88rem; color: #64748b;">※以下の表は仕組みを説明するための<strong>架空の会社名・仮想データ</strong>です。</p>
+
+        <h3>【入力】1か所だけに入力する「取引マスター表」</h3>
+        <p>担当者が手入力するのは、この1枚のシートだけに統一します。</p>
+
+        <div class="table-wrap">
+          <div class="sheet-bar">
+            <span>シート1：取引マスター（入力はここだけ）</span>
+            <span class="sheet-badge">INPUT</span>
+          </div>
+          <table class="demo-table">
+            <thead>
+              <tr>
+                <th>取引日</th>
+                <th>管理番号</th>
+                <th>取引先名</th>
+                <th>担当部門</th>
+                <th>品目・内容</th>
+                <th>勘定科目</th>
+                <th class="num">税抜金額</th>
+                <th class="num">消費税(10%)</th>
+                <th class="num">税込合計</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>2026/11/05</td>
+                <td>INV-2611-001</td>
+                <td>株式会社アルファ商事</td>
+                <td>法人営業部</td>
+                <td>業務システム保守（11月分）</td>
+                <td>売上高（保守）</td>
+                <td class="num">300,000</td>
+                <td class="num">30,000</td>
+                <td class="num">330,000</td>
+              </tr>
+              <tr>
+                <td>2026/11/12</td>
+                <td>INV-2611-002</td>
+                <td>有限会社ベータ製作所</td>
+                <td>ソリューション部</td>
+                <td>データ連携ツール導入支援</td>
+                <td>売上高（受託）</td>
+                <td class="num">450,000</td>
+                <td class="num">45,000</td>
+                <td class="num">495,000</td>
+              </tr>
+              <tr>
+                <td>2026/11/18</td>
+                <td>INV-2611-003</td>
+                <td>株式会社アルファ商事</td>
+                <td>法人営業部</td>
+                <td>追加ライセンス利用料</td>
+                <td>売上高（保守）</td>
+                <td class="num">120,000</td>
+                <td class="num">12,000</td>
+                <td class="num">132,000</td>
+              </tr>
+              <tr>
+                <td>2026/11/25</td>
+                <td>INV-2611-004</td>
+                <td>合同会社ガンマ企画</td>
+                <td>ソリューション部</td>
+                <td>月次運用コンサルティング</td>
+                <td>売上高（コンサル）</td>
+                <td class="num">200,000</td>
+                <td class="num">20,000</td>
+                <td class="num">220,000</td>
+              </tr>
+              <tr class="total-row">
+                <td colspan="6">月次合計（4件）</td>
+                <td class="num">1,070,000</td>
+                <td class="num">107,000</td>
+                <td class="num">1,177,000</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>【出力①】請求書の自動発行（取引先ごとに自動集約）</h3>
+        <p>同じ取引先（例：株式会社アルファ商事）の明細をVBAで抽出し、請求書フォーマットへ一括流し込みします。</p>
+
+        <div class="table-wrap">
+          <div class="sheet-bar">
+            <span>VBA自動出力①：請求書（株式会社アルファ商事 御中）</span>
+            <span class="sheet-badge out">AUTO OUTPUT</span>
+          </div>
+          <table class="demo-table">
+            <thead>
+              <tr>
+                <th>取引日</th>
+                <th>品目・内容</th>
+                <th class="num">税抜金額</th>
+                <th class="num">消費税</th>
+                <th class="num">税込金額</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>2026/11/05</td>
+                <td>業務システム保守（11月分）</td>
+                <td class="num">300,000</td>
+                <td class="num">30,000</td>
+                <td class="num">330,000</td>
+              </tr>
+              <tr>
+                <td>2026/11/18</td>
+                <td>追加ライセンス利用料</td>
+                <td class="num">120,000</td>
+                <td class="num">12,000</td>
+                <td class="num">132,000</td>
+              </tr>
+              <tr class="total-row">
+                <td colspan="2">ご請求金額 合計</td>
+                <td class="num">420,000</td>
+                <td class="num">42,000</td>
+                <td class="num">462,000</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>【出力②】財務経理への報告書（勘定科目別に一括転記）</h3>
+        <p>財務経理向けの月次報告シートへ、勘定科目ごとの件数・税抜・消費税・税込合計を自動で集計して転記します。</p>
+
+        <div class="table-wrap">
+          <div class="sheet-bar">
+            <span>VBA自動出力②：財務経理への月次報告書</span>
+            <span class="sheet-badge out">AUTO OUTPUT</span>
+          </div>
+          <table class="demo-table">
+            <thead>
+              <tr>
+                <th>勘定科目</th>
+                <th class="num">件数</th>
+                <th class="num">税抜売上高</th>
+                <th class="num">仮受消費税</th>
+                <th class="num">税込合計</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>売上高（保守）</td>
+                <td class="num">2</td>
+                <td class="num">420,000</td>
+                <td class="num">42,000</td>
+                <td class="num">462,000</td>
+              </tr>
+              <tr>
+                <td>売上高（受託）</td>
+                <td class="num">1</td>
+                <td class="num">450,000</td>
+                <td class="num">45,000</td>
+                <td class="num">495,000</td>
+              </tr>
+              <tr>
+                <td>売上高（コンサル）</td>
+                <td class="num">1</td>
+                <td class="num">200,000</td>
+                <td class="num">20,000</td>
+                <td class="num">220,000</td>
+              </tr>
+              <tr class="total-row">
+                <td>合計</td>
+                <td class="num">4</td>
+                <td class="num">1,070,000</td>
+                <td class="num">107,000</td>
+                <td class="num">1,177,000</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>【出力③】売上報告書（部門別の自動集計）</h3>
+        <p>社内共有用の売上報告書にも部門別の金額・構成比を同時出力します。3つの帳票すべてが<strong>同じ1枚の取引マスター</strong>を元にしているため、「請求書と報告書の合計が合わない」という事故が仕組み上発生しません。</p>
+
+        <div class="table-wrap">
+          <div class="sheet-bar">
+            <span>VBA自動出力③：部門別 売上報告書</span>
+            <span class="sheet-badge out">AUTO OUTPUT</span>
+          </div>
+          <table class="demo-table">
+            <thead>
+              <tr>
+                <th>担当部門</th>
+                <th class="num">取引件数</th>
+                <th class="num">税抜売上高</th>
+                <th class="num">構成比</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>法人営業部</td>
+                <td class="num">2</td>
+                <td class="num">420,000</td>
+                <td class="num">39.3%</td>
+              </tr>
+              <tr>
+                <td>ソリューション部</td>
+                <td class="num">2</td>
+                <td class="num">650,000</td>
+                <td class="num">60.7%</td>
+              </tr>
+              <tr class="total-row">
+                <td>全社合計</td>
+                <td class="num">4</td>
+                <td class="num">1,070,000</td>
+                <td class="num">100.0%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>3. 一番の学び：GeminiのVBAは「PCスペック・サーバー負荷」を考慮しない</h2>
+        <p>ここからが今回の実体験で一番伝えたかったポイントです。全体の構成は自分で考え、VBAコード自体は Gemini に書いてもらいましたが、<strong>最初に出てきたコードをそのまま実務で使うと、想像以上に処理が重くなる場面</strong>にぶつかりました。</p>
+
+        <div class="warn-box">
+          <strong>【なぜGeminiの初回コードは重くなりやすいのか？】</strong><br>
+          Gemini は「わかりやすく確実に動く標準的なVBA」を優先して書きます。しかし、会社の事務用PCのメモリ・CPU性能や、社内ファイルサーバー（ネットワーク共有フォルダ）の通信負荷までは知りません。そのため、<strong>検証して「どう軽くするか」のアイデアを人間側からGeminiに提案すること</strong>が不可欠になります。
+        </div>
+
+        <figure class="fig-box">
+          <img src="/images/accounting-gemini-workflow.png" alt="Geminiとの業務自動化・3ステップ役割分担の図解">
+          <figcaption>図2. 設計は人間、コード生成はGemini、実機での負荷検証と軽量化の逆提案は人間×AIで回す</figcaption>
+        </figure>
+
+        <h3>実務でぶつかった「重いVBA」と「軽量化アイデア」の比較</h3>
+        <p>実際に会社のPC・サーバー環境でテスト実行し、重くなった原因を突き止めて Gemini へ改善案を提案した代表的なポイントです。</p>
+
+        <div class="table-wrap">
+          <div class="sheet-bar">
+            <span>VBA高速化・負荷軽減のビフォーアフター</span>
+            <span class="sheet-badge perf">PERFORMANCE</span>
+          </div>
+          <table class="demo-table wrap-cell">
+            <thead>
+              <tr>
+                <th>処理のポイント</th>
+                <th>Geminiの初回コードにありがちな書き方（重い）</th>
+                <th>人間が検証して提案した軽量化アイデア（軽い）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>データの読み書き</strong></td>
+                <td>ループの中で <code>Cells(i, j)</code> を1セルずつ読み書き・コピペする（行数が増えると一気に遅くなる）</td>
+                <td>表データを<strong>Variant配列へ一括読み込み</strong>し、メモリ上で集計・整形してから最後に1回だけシートへ書き戻す</td>
+              </tr>
+              <tr>
+                <td><strong>画面描画と再計算</strong></td>
+                <td>画面更新や数式の自動再計算がオンのまま転記するため、1行書くたびにExcel全体が再計算される</td>
+                <td>実行中は <code>ScreenUpdating</code>・<code>EnableEvents</code>・自動計算を停止し、終了時（エラー時含む）に必ず元へ戻す</td>
+              </tr>
+              <tr>
+                <td><strong>ファイルサーバー負荷</strong></td>
+                <td>ネットワーク共有フォルダ上の別ブックをループ内で何度も開いたり保存したりする</td>
+                <td>サーバー上のファイル開閉回数を最小限にする（必要なデータを先に一括取得／ローカルで処理してから最後に保存）</td>
+              </tr>
+              <tr>
+                <td><strong>書式コピーの乱発</strong></td>
+                <td>1行ごとに罫線・フォント・セル書式を設定し直して処理が肥大化する</td>
+                <td>あらかじめ書式を整えたテンプレートシートを用意し、VBA側は<strong>「値の流し込み」だけ</strong>に専念させる</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>人間からGeminiへの「軽量化・逆提案プロンプト」の例</h3>
+        <p>単に「速くして」と頼むよりも、実機で動かした感触をもとに<strong>具体的な軽量化の方針をこちらから提案する</strong>と、一気に実務レベルのコードへ化けます。</p>
+
+        <div class="prompt-box">
+          <strong>【検証後にGeminiへ提案した指示イメージ】</strong><br>
+          「今のVBAを会社のPCと共有サーバー上でテストしたら、セルの読み書きとブック開閉でかなり重くなりました。<br>
+          以下の設計に変えて書き直してください。<br>
+          ・マスター表の読み取りと報告書への出力は <strong>1セルずつではなく配列（Variant）で一括処理</strong> にする<br>
+          ・処理中は <code>ScreenUpdating = False</code>、<code>Calculation = xlCalculationManual</code>、<code>EnableEvents = False</code> にし、エラー時も必ず元に戻る構成にする<br>
+          ・共有サーバー上のファイルアクセス回数を最小限に抑え、書式変更は行わず値のみ転記する」
+        </div>
+
+        <h3>軽量化を反映したVBAの骨組み（仮想サンプル）</h3>
+        <p>こうした逆提案を経て仕上げた、負荷を抑えたVBAの基本構造イメージです。</p>
+
+<pre class="code-block"><code><span class="code-comment">' 仮想サンプル：PC・サーバー負荷を抑えた一括経理処理VBA（配列＋描画停止）</span>
+<span class="code-kw">Sub</span> RunFastAccountingBatch()
+    <span class="code-kw">Dim</span> wsMaster <span class="code-kw">As</span> Worksheet
+    <span class="code-kw">Dim</span> lastRow <span class="code-kw">As Long</span>
+    <span class="code-kw">Dim</span> rawData <span class="code-kw">As Variant</span>
+
+    <span class="code-kw">On Error GoTo</span> CleanUp
+
+    <span class="code-comment">' 1. PC負荷を下げるため画面描画・自動再計算・イベントを一時停止</span>
+    Application.ScreenUpdating = <span class="code-kw">False</span>
+    Application.Calculation = xlCalculationManual
+    Application.EnableEvents = <span class="code-kw">False</span>
+
+    <span class="code-kw">Set</span> wsMaster = ThisWorkbook.Sheets(<span class="code-str">"取引マスター"</span>)
+    lastRow = wsMaster.Cells(wsMaster.Rows.Count, <span class="code-str">"A"</span>).End(xlUp).Row
+    <span class="code-kw">If</span> lastRow &lt; 2 <span class="code-kw">Then GoTo</span> CleanUp
+
+    <span class="code-comment">' 2. セルを1行ずつ読まず、配列へ一括取得（メモリ上で高速処理）</span>
+    rawData = wsMaster.Range(<span class="code-str">"A2:I"</span> &amp; lastRow).Value
+
+    <span class="code-comment">' 3. メモリ上の配列データから3つの帳票へ一括出力（値転記のみ）</span>
+    <span class="code-kw">Call</span> BuildInvoicesFromArray(rawData)
+    <span class="code-kw">Call</span> WriteFinanceSummaryFromArray(rawData)
+    <span class="code-kw">Call</span> WriteSalesReportFromArray(rawData)
+
+    <span class="code-comment">' 4. 元データ合計と出力結果の合計を自動検算</span>
+    <span class="code-kw">Call</span> VerifyTotals(rawData)
+
+    MsgBox <span class="code-str">"請求書・財務報告・売上報告の一括処理が完了しました。"</span>, vbInformation
+
+CleanUp:
+    <span class="code-comment">' 5. エラー発生時も必ずExcelの設定を元の状態へ復元</span>
+    Application.EnableEvents = <span class="code-kw">True</span>
+    Application.Calculation = xlCalculationAutomatic
+    Application.ScreenUpdating = <span class="code-kw">True</span>
+
+    <span class="code-kw">If</span> Err.Number &lt;&gt; 0 <span class="code-kw">Then</span>
+        MsgBox <span class="code-str">"処理中にエラーが発生しました: "</span> &amp; Err.Description, vbExclamation
+    <span class="code-kw">End If</span>
+<span class="code-kw">End Sub</span></code></pre>
+
+        <div class="tip-box">
+          <strong>【社内実務でAIにVBAを書かせるときの安全ルール】</strong><br>
+          実際の取引先名や金額などの機密データは Gemini には一切渡さず、<strong>「シート名・列構成・処理ルール」</strong>だけを伝えてコードを生成してもらいました。そのうえで、手元のExcel上で過去データを使って検証・計測することで、情報漏えいリスクを避けながら安全に作り込めました。
+        </div>
+
+        <h2>4. 導入後の変化：2日 → 半日、そしてケアレスミスがゼロに</h2>
+        <p>軽量化まで仕上げて実務へ投入した結果、現場の負担は劇的に変わりました。</p>
+        <ol>
+          <li><strong>作業時間が丸2日 → 半日へ短縮：</strong>転記と集計がボタンひとつ＆短時間で終わるようになり、元の入力内容の確認に時間を使えるようになりました。</li>
+          <li><strong>ケアレスミスがゼロに：</strong>コピペのズレや転記漏れが構造上なくなり、締め作業の心理的プレッシャーが大幅に減りました。</li>
+          <li><strong>属人化の解消：</strong>「1枚のマスター表に入れてマクロを実行するだけ」の流れになったことで、他のメンバーにも引き継ぎやすい業務へ整理できました。</li>
+        </ol>
+
+        <h2>おわりに：AI時代の業務改善は「設計・検証・軽量化の逆提案」がカギ</h2>
+        <p>今回の経理効率化で改めて感じたのは、<strong>AIにコードを書かせるだけなら誰でもできるが、現場でストレスなく回る仕組みにするには人間の検証が欠かせない</strong>ということです。</p>
+        <p>全体の構成を自分で描き、GeminiにVBAを書かせ、会社のPCやサーバー上で動かしてみて「ここが重いからこう軽くしよう」とアイデアを逆提案する。このサイクルを回せるようになると、クラウドが使えない職場でも、Excel VBAだけでここまで大きな成果を出せます。</p>
+
+        <hr style="margin: 32px 0; border: none; border-top: 1px solid var(--border);">
+        <p style="font-size: 0.9rem; color: var(--sub);">※本記事に掲載している会社名・金額・VBAコードは仕組みを解説するための仮想サンプルです。実務へ適用する際は、自社のセキュリティ規定や会計ルール（消費税の端数処理・インボイス要件など）に合わせて十分に検証のうえご活用ください。</p>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    &copy; 2026 FreeCloudNote — Hosted on Azure Static Web Apps (Free) | <a href="/privacy.html" style="color: inherit;">プライバシーポリシー・免責事項</a> | <a href="https://docs.google.com/forms/d/e/1FAIpQLSfYIn7Ov0vkzz-fT6utMdoxbFi4cHbXHpj00FyrCpbPrV1JTw/viewform?usp=header" target="_blank" rel="noopener noreferrer" style="color: inherit;">お問い合わせ</a>
+  </footer>
+
+</body>
+</html>
