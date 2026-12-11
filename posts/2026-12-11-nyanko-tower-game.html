@@ -1043,21 +1043,6 @@
           mg.connect(ctx.destination);
           meow.start(now + 0.02);
           meow.stop(now + 0.22);
-
-          if (isNiceBalance) {
-            const chime = ctx.createOscillator();
-            const cg = ctx.createGain();
-            chime.type = 'sine';
-            chime.frequency.setValueAtTime(880, now + 0.08);
-            chime.frequency.exponentialRampToValueAtTime(1174, now + 0.19);
-            cg.gain.setValueAtTime(0.0005, now + 0.08);
-            cg.gain.linearRampToValueAtTime(0.022, now + 0.11);
-            cg.gain.exponentialRampToValueAtTime(0.0005, now + 0.24);
-            chime.connect(cg);
-            chime.connect(ctx.destination);
-            chime.start(now + 0.08);
-            chime.stop(now + 0.25);
-          }
         }
 
         playAnchor() {
