@@ -1028,7 +1028,7 @@
       }
 
       // =========================================================
-      // 2. Web Audio API 優しい自作サウンドエンジン
+      // 2. Web Audio API 自作サウンドエンジン（スマホ向けにしっかり聞こえる音量調整）
       // =========================================================
       class SoundEngine {
         constructor() {
@@ -1058,19 +1058,19 @@
           const osc = ctx.createOscillator();
           const g = ctx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(390, now);
-          osc.frequency.exponentialRampToValueAtTime(550, now + 0.05);
-          osc.frequency.exponentialRampToValueAtTime(320, now + 0.12);
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(600, now + 0.05);
+          osc.frequency.exponentialRampToValueAtTime(350, now + 0.13);
           g.gain.setValueAtTime(0.001, now);
-          g.gain.linearRampToValueAtTime(0.11, now + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          g.gain.linearRampToValueAtTime(0.24, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
           osc.connect(g);
           g.connect(ctx.destination);
           osc.start(now);
-          osc.stop(now + 0.14);
+          osc.stop(now + 0.15);
         }
 
-        playLand(category = 'normal') {
+        playLand(category = 'normal', isNiceBalance = false) {
           const ctx = this.ensureCtx();
           if (!ctx) return;
           const now = ctx.currentTime;
@@ -1078,30 +1078,45 @@
           const soft = ctx.createOscillator();
           const sg = ctx.createGain();
           soft.type = 'triangle';
-          const lowF = category === 'big' ? 120 : category === 'flat' ? 165 : 195;
+          const lowF = category === 'big' ? 145 : category === 'flat' ? 190 : 220;
           soft.frequency.setValueAtTime(lowF, now);
-          soft.frequency.exponentialRampToValueAtTime(72, now + 0.08);
-          sg.gain.setValueAtTime(0.11, now);
-          sg.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          soft.frequency.exponentialRampToValueAtTime(92, now + 0.09);
+          sg.gain.setValueAtTime(0.28, now);
+          sg.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
           soft.connect(sg);
           sg.connect(ctx.destination);
           soft.start(now);
-          soft.stop(now + 0.1);
+          soft.stop(now + 0.11);
 
           const meow = ctx.createOscillator();
           const mg = ctx.createGain();
           meow.type = 'sine';
-          const f = category === 'big' ? 380 : category === 'flat' ? 510 : 590 + Math.random() * 100;
-          meow.frequency.setValueAtTime(f * 0.92, now + 0.02);
-          meow.frequency.exponentialRampToValueAtTime(f * 1.24, now + 0.1);
-          meow.frequency.exponentialRampToValueAtTime(f * 1.03, now + 0.2);
+          const f = category === 'big' ? 400 : category === 'flat' ? 530 : 610 + Math.random() * 100;
+          meow.frequency.setValueAtTime(f * 0.94, now + 0.02);
+          meow.frequency.exponentialRampToValueAtTime(f * 1.25, now + 0.1);
+          meow.frequency.exponentialRampToValueAtTime(f * 1.04, now + 0.21);
           mg.gain.setValueAtTime(0.001, now + 0.02);
-          mg.gain.linearRampToValueAtTime(0.075, now + 0.07);
-          mg.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+          mg.gain.linearRampToValueAtTime(0.2, now + 0.07);
+          mg.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
           meow.connect(mg);
           mg.connect(ctx.destination);
           meow.start(now + 0.02);
-          meow.stop(now + 0.22);
+          meow.stop(now + 0.23);
+
+          if (isNiceBalance) {
+            const chime = ctx.createOscillator();
+            const cg = ctx.createGain();
+            chime.type = 'sine';
+            chime.frequency.setValueAtTime(880, now + 0.08);
+            chime.frequency.exponentialRampToValueAtTime(1174, now + 0.19);
+            cg.gain.setValueAtTime(0.001, now + 0.08);
+            cg.gain.linearRampToValueAtTime(0.18, now + 0.11);
+            cg.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            chime.connect(cg);
+            cg.connect(ctx.destination);
+            chime.start(now + 0.08);
+            chime.stop(now + 0.26);
+          }
         }
 
         playAnchor() {
@@ -1115,12 +1130,12 @@
             const t = now + i * 0.065;
             osc.frequency.setValueAtTime(freq, t);
             g.gain.setValueAtTime(0.001, t);
-            g.gain.linearRampToValueAtTime(0.08, t + 0.015);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            g.gain.linearRampToValueAtTime(0.2, t + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.23);
             osc.connect(g);
             g.connect(ctx.destination);
             osc.start(t);
-            osc.stop(t + 0.24);
+            osc.stop(t + 0.25);
           });
         }
 
@@ -1138,12 +1153,12 @@
             const t = now + i * 0.085;
             osc.frequency.setValueAtTime(freq, t);
             g.gain.setValueAtTime(0.001, t);
-            g.gain.linearRampToValueAtTime(0.13, t + 0.02);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+            g.gain.linearRampToValueAtTime(0.28, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
             osc.connect(g);
             g.connect(ctx.destination);
             osc.start(t);
-            osc.stop(t + 0.36);
+            osc.stop(t + 0.37);
           });
         }
 
@@ -1154,10 +1169,10 @@
           const osc = ctx.createOscillator();
           const g = ctx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(420, now);
-          osc.frequency.exponentialRampToValueAtTime(210, now + 0.28);
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.28);
           g.gain.setValueAtTime(0.001, now);
-          g.gain.linearRampToValueAtTime(0.11, now + 0.03);
+          g.gain.linearRampToValueAtTime(0.24, now + 0.03);
           g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
           osc.connect(g);
           g.connect(ctx.destination);
@@ -1176,12 +1191,12 @@
             const t = now + i * 0.13;
             osc.frequency.setValueAtTime(freq, t);
             g.gain.setValueAtTime(0.001, t);
-            g.gain.linearRampToValueAtTime(0.1, t + 0.02);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+            g.gain.linearRampToValueAtTime(0.24, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.29);
             osc.connect(g);
             g.connect(ctx.destination);
             osc.start(t);
-            osc.stop(t + 0.3);
+            osc.stop(t + 0.31);
           });
         }
       }
@@ -1507,7 +1522,7 @@
         kotatsuBody = Bodies.rectangle(KOTATSU_X, KOTATSU_Y, KOTATSU_W, KOTATSU_H, {
           isStatic: true,
           friction: 1.0,
-          frictionStatic: 3.2,
+          frictionStatic: 2.6,
           restitution: 0.0,
           label: 'kotatsu'
         });
@@ -1520,15 +1535,15 @@
           isStatic: true,
           chamfer: { radius: 8 },
           friction: 1.0,
-          frictionStatic: 3.4,
+          frictionStatic: 2.8,
           restitution: 0.0,
           label: 'kotatsu'
         };
 
         const zabutonLeft = Bodies.rectangle(guardLeftX, guardY, ZABUTON_W, ZABUTON_H, zabutonOpts);
         const zabutonRight = Bodies.rectangle(guardRightX, guardY, ZABUTON_W, ZABUTON_H, zabutonOpts);
-        Body.setAngle(zabutonLeft, 0.20);
-        Body.setAngle(zabutonRight, -0.20);
+        Body.setAngle(zabutonLeft, 0.16);
+        Body.setAngle(zabutonRight, -0.16);
 
         World.add(engine.world, [kotatsuBody, zabutonLeft, zabutonRight]);
 
@@ -1567,16 +1582,16 @@
 
         if (isFlat && supportItem) {
           isFlatStabilize = true;
-          Body.setVelocity(item.body, { x: item.body.velocity.x * 0.14, y: item.body.velocity.y * 0.32 });
-          Body.setAngularVelocity(item.body, item.body.angularVelocity * 0.14);
+          Body.setVelocity(item.body, { x: item.body.velocity.x * 0.18, y: item.body.velocity.y * 0.35 });
+          Body.setAngularVelocity(item.body, item.body.angularVelocity * 0.15);
 
           for (const other of stackedItems) {
             if (other === item || !other.hasTouched || other.isAnchored) continue;
             const dx = Math.abs(other.body.position.x - item.body.position.x);
             const dy = other.body.position.y - item.body.position.y;
             if (dy > 4 && dy < 95 && dx < (item.type.w + other.type.w) * 0.52) {
-              Body.setVelocity(other.body, { x: other.body.velocity.x * 0.18, y: other.body.velocity.y * 0.42 });
-              Body.setAngularVelocity(other.body, other.body.angularVelocity * 0.16);
+              Body.setVelocity(other.body, { x: other.body.velocity.x * 0.2, y: other.body.velocity.y * 0.45 });
+              Body.setAngularVelocity(other.body, other.body.angularVelocity * 0.18);
               if (Math.abs(other.body.angle) > 0.03 && Math.abs(other.body.angle) < 0.55) {
                 Body.setAngle(other.body, other.body.angle * 0.82);
               }
@@ -1592,15 +1607,15 @@
             isRecoverBalance = true;
             const pullBack = -Math.sign(supAngle) * Math.min(0.055, Math.abs(supAngle) * 0.16);
             Body.setAngularVelocity(supportItem.body, supportItem.body.angularVelocity * 0.2 + pullBack);
-            Body.setVelocity(supportItem.body, { x: supportItem.body.velocity.x * 0.28, y: supportItem.body.velocity.y * 0.48 });
-            Body.setVelocity(item.body, { x: item.body.velocity.x * 0.22, y: item.body.velocity.y * 0.4 });
-            Body.setAngularVelocity(item.body, item.body.angularVelocity * 0.22);
+            Body.setVelocity(supportItem.body, { x: supportItem.body.velocity.x * 0.3, y: supportItem.body.velocity.y * 0.5 });
+            Body.setVelocity(item.body, { x: item.body.velocity.x * 0.25, y: item.body.velocity.y * 0.4 });
+            Body.setAngularVelocity(item.body, item.body.angularVelocity * 0.25);
 
             for (const other of stackedItems) {
               if (other === item || other === supportItem || !other.hasTouched || other.isAnchored) continue;
               const dist = Math.hypot(other.body.position.x - supportItem.body.position.x, other.body.position.y - supportItem.body.position.y);
-              if (dist < 105 && Math.sign(other.body.angle) === Math.sign(supAngle)) {
-                Body.setAngularVelocity(other.body, other.body.angularVelocity * 0.28 + pullBack * 0.35);
+              if (dist < 110 && Math.sign(other.body.angle) === Math.sign(supAngle)) {
+                Body.setAngularVelocity(other.body, other.body.angularVelocity * 0.35 + pullBack * 0.45);
               }
             }
           } else if (!isFlatStabilize) {
@@ -1619,7 +1634,7 @@
           updateHUD();
         }
 
-        sound.playLand(item.type.category);
+        sound.playLand(item.type.category, isRecoverBalance || isFlatStabilize || isNiceBalance);
         const word = isRecoverBalance
           ? '⚖️ナイス修正！ +80'
           : isFlatStabilize
@@ -1664,8 +1679,8 @@
         const body = Bodies.fromVertices(aimX, dropLineY, [verts], {
           density: t.density,
           friction: 1.0,
-          frictionStatic: 3.2,
-          frictionAir: 0.025,
+          frictionStatic: 2.8,
+          frictionAir: 0.022,
           restitution: 0.0,
           label: 'nyanko'
         });
@@ -2616,8 +2631,8 @@
         ctx.restore();
 
         [
-          { zx: left + ZABUTON_W / 2 - 4, rot: 0.20 },
-          { zx: left + KOTATSU_W - ZABUTON_W / 2 + 4, rot: -0.20 }
+          { zx: left + ZABUTON_W / 2 - 4, rot: 0.16 },
+          { zx: left + KOTATSU_W - ZABUTON_W / 2 + 4, rot: -0.16 }
         ].forEach(({ zx, rot }) => {
           const zy = top - ZABUTON_H / 2 + 3;
           ctx.save();
@@ -2785,7 +2800,7 @@
       }
 
       // =========================================================
-      // 8. メイン更新＆描画ループ（端の滑り抑制＆雪崩緩和調整済み）
+      // 8. メイン更新＆描画ループ
       // =========================================================
       function update() {
         globalTime += 1 / 60;
@@ -2835,15 +2850,14 @@
           const tilt = b.angle;
           const absTilt = Math.abs(tilt);
 
-          // 端付近で外側へずり落ちる動きを少し強めに抑える
-          const inLeftEdgeZone = b.position.x <= kotatsuLeftEdge + 88;
-          const inRightEdgeZone = b.position.x >= kotatsuRightEdge - 88;
+          const inLeftEdgeZone = b.position.x <= kotatsuLeftEdge + 72;
+          const inRightEdgeZone = b.position.x >= kotatsuRightEdge - 72;
           if (inLeftEdgeZone && b.velocity.x < 0) {
-            Body.setVelocity(b, { x: b.velocity.x * 0.48, y: b.velocity.y });
-            if (b.angularVelocity < 0) Body.setAngularVelocity(b, b.angularVelocity * 0.58);
+            Body.setVelocity(b, { x: b.velocity.x * 0.65, y: b.velocity.y });
+            if (b.angularVelocity < 0) Body.setAngularVelocity(b, b.angularVelocity * 0.68);
           } else if (inRightEdgeZone && b.velocity.x > 0) {
-            Body.setVelocity(b, { x: b.velocity.x * 0.48, y: b.velocity.y });
-            if (b.angularVelocity > 0) Body.setAngularVelocity(b, b.angularVelocity * 0.58);
+            Body.setVelocity(b, { x: b.velocity.x * 0.65, y: b.velocity.y });
+            if (b.angularVelocity > 0) Body.setAngularVelocity(b, b.angularVelocity * 0.68);
           }
 
           let upperCount = 0;
@@ -2873,10 +2887,10 @@
           }
 
           if (hasFlatAbove) {
-            Body.setVelocity(b, { x: b.velocity.x * 0.78, y: b.velocity.y });
-            Body.setAngularVelocity(b, b.angularVelocity * 0.78);
+            Body.setVelocity(b, { x: b.velocity.x * 0.84, y: b.velocity.y });
+            Body.setAngularVelocity(b, b.angularVelocity * 0.82);
             if (absTilt > 0.03 && absTilt < 0.55) {
-              Body.setAngularVelocity(b, b.angularVelocity - Math.sign(tilt) * 0.0016);
+              Body.setAngularVelocity(b, b.angularVelocity - Math.sign(tilt) * 0.0014);
             }
           }
 
@@ -2884,19 +2898,18 @@
             const avgDx = upperWeightedDx / upperCount;
             if ((tilt > 0 && avgDx < -4) || (tilt < 0 && avgDx > 4)) {
               const leverage = Math.min(1.0, Math.abs(avgDx) / (item.type.w * 0.45));
-              const restoreTorque = -Math.sign(tilt) * (0.0024 + leverage * 0.0044);
-              Body.setAngularVelocity(b, b.angularVelocity * 0.85 + restoreTorque);
-              Body.setVelocity(b, { x: b.velocity.x * 0.80, y: b.velocity.y });
+              const restoreTorque = -Math.sign(tilt) * (0.0022 + leverage * 0.0042);
+              Body.setAngularVelocity(b, b.angularVelocity * 0.88 + restoreTorque);
+              Body.setVelocity(b, { x: b.velocity.x * 0.84, y: b.velocity.y });
             }
           }
 
-          // 雪崩連鎖になりにくいよう、1本柱の自然な傾きは控えめに調整
-          if (heightFromKotatsu > 85 && sideSupportCount === 0 && upperCount > 0 && item.type.category !== 'flat' && !hasFlatAbove) {
-            const heightFactor = Math.min(1.5, (heightFromKotatsu - 85) / 150);
-            const leanDir = absTilt > 0.015
+          if (heightFromKotatsu > 70 && sideSupportCount === 0 && upperCount > 0 && item.type.category !== 'flat' && !hasFlatAbove) {
+            const heightFactor = Math.min(2.0, (heightFromKotatsu - 70) / 120);
+            const leanDir = absTilt > 0.012
               ? Math.sign(tilt)
               : Math.sin(item.tailSeed * 3.1 + globalTime * 1.4) >= 0 ? 1 : -1;
-            const swayTorque = leanDir * (0.00045 + absTilt * 0.0026) * heightFactor;
+            const swayTorque = leanDir * (0.00075 + absTilt * 0.0038) * heightFactor;
             Body.setAngularVelocity(b, b.angularVelocity + swayTorque);
           }
         }
@@ -2931,23 +2944,20 @@
 
             const isFlat = item.type.category === 'flat';
             const tilt = Math.abs(body.angle);
-            const nearEdge = body.position.x <= kotatsuLeftEdge + 92 || body.position.x >= kotatsuRightEdge - 92;
-
-            // 横滑り・角速度減衰を少し強めて、端や微動でのずるずる滑りを抑制
-            const angDamp = isFlat ? 0.84 : (nearEdge ? 0.88 : (tilt < 0.08 ? 0.91 : 0.95));
-            const vxDamp = isFlat ? 0.84 : (nearEdge ? 0.84 : 0.94);
-            Body.setAngularVelocity(body, body.angularVelocity * angDamp);
-            Body.setVelocity(body, { x: body.velocity.x * vxDamp, y: body.velocity.y });
+            const damp = isFlat ? 0.86 : (tilt < 0.08 ? 0.94 : 0.975);
+            Body.setAngularVelocity(body, body.angularVelocity * damp);
+            if (isFlat) {
+              Body.setVelocity(body, { x: body.velocity.x * 0.88, y: body.velocity.y });
+            }
 
             const spd = Math.hypot(body.velocity.x, body.velocity.y);
             const angVel = Math.abs(body.angularVelocity);
 
-            if (spd < 0.24 && angVel < 0.014 && tilt < 0.18) {
-              Body.setVelocity(body, { x: body.velocity.x * 0.78, y: body.velocity.y * 0.85 });
-              Body.setAngularVelocity(body, body.angularVelocity * 0.82);
+            if (spd < 0.16 && angVel < 0.009 && tilt < 0.14) {
+              Body.setVelocity(body, { x: body.velocity.x * 0.85, y: body.velocity.y * 0.85 });
             }
 
-            if (spd < 0.95 && angVel < 0.045) {
+            if (spd < 0.9 && angVel < 0.04) {
               item.stableTicks = Math.min(30, item.stableTicks + 1);
             } else {
               item.stableTicks = Math.max(0, item.stableTicks - 2);
@@ -2957,7 +2967,7 @@
               highestStableY = topY;
             }
 
-            if (angVel > 0.036 || tilt > 0.26 || spd > 2.4) {
+            if (angVel > 0.032 || tilt > 0.24 || spd > 2.2) {
               item.mood = 'panic';
             } else {
               item.mood = 'happy';
@@ -2979,7 +2989,7 @@
 
                 for (const sup of bridgeSupports) {
                   if (!sup.isAnchored) {
-                    const velScale = isFlat ? 0.08 : 0.22;
+                    const velScale = isFlat ? 0.08 : 0.25;
                     Body.setVelocity(sup.body, { x: sup.body.velocity.x * velScale, y: sup.body.velocity.y * 0.3 });
                     Body.setAngularVelocity(sup.body, sup.body.angularVelocity * velScale);
                     if (isFlat && Math.abs(sup.body.angle) > 0.03 && Math.abs(sup.body.angle) < 0.5) {
