@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>【実体験】無料枠のGemini API × Azure Functionsでぶつかった「429制限・503混雑」の対策メモ | FreeCloudNote</title>
+  <meta name="description" content="無料枠のGemini APIをAzure Functionsの定期実行で動かした際に遭遇した「429 RESOURCE_EXHAUSTED」と「503 UNAVAILABLE」の実体験対策メモ。1件ずつ投げないリスト一括判定、リセット時間帯に合わせた早朝スケジュール、複数モデル切替（フォールバック）のPythonコードをわかりやすく解説します。">
+  <link rel="canonical" href="https://freecloudnote.com/posts/2026-12-15-gemini-api-429-503-azure-functions.html">
+  <meta property="og:title" content="【実体験】無料枠のGemini API × Azure Functionsでぶつかった「429制限・503混雑」の対策メモ">
+  <meta property="og:description" content="429制限と503混雑の違いから、一括判定でAPI回数を激減させる工夫・早朝タイマー実行・モデル自動切替の実装まで初心者向けにまとめました。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://freecloudnote.com/posts/2026-12-15-gemini-api-429-503-azure-functions.html">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/my-blog_favicon.svg" type="image/svg+xml">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      line-height: 1.8;
+      color: #222;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+      background-color: #fafafa;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: #0369a1;
+      text-decoration: none;
+    }
+    .back-link:hover {
+      text-decoration: underline;
+    }
+    article {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 24px 20px;
+    }
+    .post-meta {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 18px;
+      font-size: 1.45rem;
+      line-height: 1.45;
+      color: #111827;
+    }
+    h2 {
+      margin: 34px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 1.2rem;
+      line-height: 1.4;
+      color: #111827;
+    }
+    h3 {
+      margin: 22px 0 8px;
+      font-size: 1.05rem;
+      line-height: 1.45;
+      color: #0f172a;
+    }
+    p {
+      margin: 0 0 14px;
+      font-size: 0.98rem;
+    }
+    ul, ol {
+      margin: 8px 0 18px;
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+    }
+    pre {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 14px 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      margin: 14px 0 18px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: #f1f5f9;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+    }
+    .summary-box {
+      background-color: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 18px 0 22px;
+      font-size: 0.93rem;
+    }
+    .toc-box {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 18px 0 24px;
+      font-size: 0.92rem;
+    }
+    .toc-box a {
+      color: #0369a1;
+      text-decoration: none;
+    }
+    .toc-box a:hover {
+      text-decoration: underline;
+    }
+    .note-box {
+      background-color: #f8fafc;
+      border-left: 4px solid #0284c7;
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      margin: 16px 0;
+      font-size: 0.92rem;
+      color: #334155;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 16px 0 18px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      min-width: 500px;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background-color: #f8fafc;
+      font-weight: bold;
+      color: #0f172a;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .disclaimer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+    footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid #e5e7eb;
+      font-size: 0.88rem;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <a class="back-link" href="/index.html">← 記事一覧に戻る</a>
+
+  <article>
+    <div class="post-meta">2026-12-15 ・ Azure Functions・Gemini API</div>
+    <h1>【実体験】無料枠のGemini API × Azure Functionsでぶつかった「429制限・503混雑」の対策メモ</h1>
+
+    <p><strong>Azure Functions（タイマー定期実行）</strong> と <strong>無料枠の Gemini API</strong> を組み合わせて、情報収集やデータ判定の自動化ボットを作っていると、「手元のPCでは動いたのに、本番や連続テストで急に止まる」という壁によくぶつかります。</p>
+
+    <p>実際に個人開発で運用する中で何度も遭遇したのが、次の<strong>2つのエラー</strong>です。</p>
+
+    <pre><code># ① 自分のリクエスト回数上限オーバー（レート制限）
+429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota...'}}
+
+# ② Google側のサーバー混雑（一時的な高負荷）
+503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand.'}}</code></pre>
+
+    <p>最初は「コードが間違っている？」「やっぱり有料プランにしないと無理？」と焦りましたが、エラーの原因を切り分けて<strong>「データの渡し方」と「動かす時間帯」</strong>を見直したところ、無料枠のまま安定して定期実行が完走するようになりました。</p>
+
+    <div class="summary-box">
+      <strong>3行でわかる！この記事のポイント</strong>
+      <ul style="margin: 8px 0 0; padding-left: 20px;">
+        <li><strong>エラーの正体を知る：</strong><code>429</code> は自分の回数オーバー、<code>503</code> はGoogle側のサーバー混雑。原因が別なので対処法も変わります。</li>
+        <li><strong>1件ずつ投げない：</strong><code>for</code> ループで毎回APIを呼ばず、複数件をまとめた「リスト一括判定」にするとAPI消費が数十分の1に減ります。</li>
+        <li><strong>時間と保険をかける：</strong>混雑する夜を避けて日本時間の早朝に実行し、待機リトライとモデル自動切替を入れると完走率が上がります。</li>
+      </ul>
+    </div>
+
+    <svg viewBox="0 0 720 225" role="img" aria-label="無料枠で止まらない429・503回避の処理フロー図解" style="width: 100%; height: auto; display: block; margin: 18px 0 24px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc;">
+      <text x="360" y="28" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">無料枠で止まらない！429・503回避の処理フロー</text>
+
+      <rect x="24" y="48" width="200" height="126" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+      <text x="124" y="74" text-anchor="middle" font-size="12" font-weight="bold" fill="#0369a1">STEP 1：早朝実行＆事前保存</text>
+      <text x="124" y="98" text-anchor="middle" font-size="11" fill="#334155">混雑する夜を避け朝7時に起動</text>
+      <text x="124" y="118" text-anchor="middle" font-size="11" fill="#334155">集めた生データは先にBlob保存</text>
+      <rect x="38" y="136" width="172" height="24" rx="4" fill="#e0f2fe"/>
+      <text x="124" y="152" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0369a1">503混雑・データ消失を防止</text>
+
+      <line x1="228" y1="111" x2="252" y2="111" stroke="#64748b" stroke-width="2"/>
+      <polygon points="252,106 260,111 252,116" fill="#64748b"/>
+
+      <rect x="260" y="48" width="200" height="126" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+      <text x="360" y="74" text-anchor="middle" font-size="12" font-weight="bold" fill="#0369a1">STEP 2：リスト一括判定</text>
+      <text x="360" y="98" text-anchor="middle" font-size="11" fill="#334155">1件ずつループで投げない</text>
+      <text x="360" y="118" text-anchor="middle" font-size="11" fill="#334155">複数件を1回のJSONで採点</text>
+      <rect x="274" y="136" width="172" height="24" rx="4" fill="#e0f2fe"/>
+      <text x="360" y="152" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0369a1">API回数を 20回 → 1回 に削減</text>
+
+      <line x1="464" y1="111" x2="488" y2="111" stroke="#64748b" stroke-width="2"/>
+      <polygon points="488,106 496,111 488,116" fill="#64748b"/>
+
+      <rect x="496" y="48" width="200" height="126" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+      <text x="596" y="74" text-anchor="middle" font-size="12" font-weight="bold" fill="#0369a1">STEP 3：待機＆モデル切替</text>
+      <text x="596" y="98" text-anchor="middle" font-size="11" fill="#334155">失敗時は秒数を延ばして待機</text>
+      <text x="596" y="118" text-anchor="middle" font-size="11" fill="#334155">Flash / Lite へ自動切替</text>
+      <rect x="510" y="136" width="172" height="24" rx="4" fill="#e0f2fe"/>
+      <text x="596" y="152" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0369a1">一時的な429・503でも完走</text>
+
+      <text x="360" y="202" text-anchor="middle" font-size="11" fill="#475569">※開発テスト時は環境変数（SKIP_GEMINI=true）でAI呼び出しをスキップし無料枠を温存</text>
+    </svg>
+
+    <nav class="toc-box" aria-label="目次">
+      <strong>この記事の目次</strong>
+      <ol style="margin: 8px 0 0; padding-left: 20px;">
+        <li><a href="#diff">まず切り分け：「429」と「503」では原因がまったく違う</a></li>
+        <li><a href="#batch">対策①：1件ずつ投げず「リスト一括判定」でAPI回数を激減させる</a></li>
+        <li><a href="#schedule">対策②：無料枠のリセット時間と「早朝タイマー実行」に合わせる</a></li>
+        <li><a href="#fallback">対策③：待機リトライ＋複数モデル自動切替（フォールバック）を入れる</a></li>
+        <li><a href="#mock">対策④：レイアウト調整中のテストではAI呼び出しをスキップする</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="diff">1. まず切り分け：「429」と「503」では原因がまったく違う</h2>
+    <p>ログにエラーが出たときは、最初に数字（ステータスコード）が <code>429</code> なのか <code>503</code> なのかを確認します。この2つは原因が正反対です。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>エラーコード</th>
+            <th>本当の原因</th>
+            <th>起きやすい場面・時間帯</th>
+            <th>基本の対処方針</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>429 RESOURCE_EXHAUSTED</strong></td>
+            <td><strong>自分の無料枠の上限オーバー</strong><br>（1分あたりの回数制限 RPM / 1日あたりの回数制限 RPD）</td>
+            <td><code>for</code> ループでの連続送信や、開発中のテスト連打</td>
+            <td>APIを呼ぶ回数そのものを減らす・しっかり待ってから再送する</td>
+          </tr>
+          <tr>
+            <td><strong>503 UNAVAILABLE</strong></td>
+            <td><strong>Google側のサーバー混雑</strong><br>（世界中のアクセス集中による一時的な高負荷）</td>
+            <td>日本時間の夜（21時〜24時台など、海外の日中と重なる時間帯）</td>
+            <td>数秒〜十数秒待って再試行する・別モデルへ逃がす・早朝に実行する</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note-box">
+      <strong>補足：<code>404 NOT_FOUND</code> が出たときは？</strong><br>
+      古いプレビュー版など、すでに提供終了したモデル名をコードに書いていると <code>404 NOT_FOUND</code> が返ります。リトライの中に廃止モデルが混ざっていると無駄に時間と枠を消費するため、現在使えるモデル名だけに絞っておくのがポイントです。
+    </div>
+
+    <h2 id="batch">2. 対策①：1件ずつ投げず「リスト一括判定」でAPI回数を激減させる</h2>
+    <p>無料枠で一番効果があった改善がこれです。たとえば「集めた20件の記事や銘柄候補をAIに採点させる」とき、1件ずつループで Gemini を呼ぶと、1回の実行だけで <strong>20回分のリクエスト</strong> を消費してしまいます。</p>
+    <p>これを<strong>「20件分のタイトルや数値を番号付きリストにまとめ、1回のプロンプトでまとめて採点させる」</strong>形に変えるだけで、API消費は <strong>20回 → 1回</strong> に減ります。</p>
+
+    <ul>
+      <li><strong>改善前（1件ずつ送信）：</strong> 20件処理 × テスト5回 ＝ 100リクエスト消費（すぐに 429 制限に到達）</li>
+      <li><strong>改善後（リスト一括判定）：</strong> 20件まとめて1回 × テスト5回 ＝ 5リクエスト消費（無料枠に余裕）</li>
+    </ul>
+    <p>さらに、AIに投げる前にPython側でキーワード除外や数値条件の絞り込みを行い、「本当にAI判定が必要な上位候補だけ」を渡すようにすると、文字数（トークン）も処理時間も大きく節約できます。</p>
+
+    <h2 id="schedule">3. 対策②：無料枠のリセット時間と「早朝タイマー実行」に合わせる</h2>
+    <p>Gemini API 無料枠の「1日あたりの上限（RPD）」は、<strong>米国太平洋時間の午前0時（日本時間の毎日 16:00〜17:00頃）</strong>にリセットされます。</p>
+    <p>また、日本時間の夜（21時〜23時頃）は世界中で利用者が増えて <code>503 UNAVAILABLE</code> が起きやすい傾向があります。そこで Azure Functions の定期実行は次のように設計しました。</p>
+
+    <ul>
+      <li><strong>定期実行は「日本時間の早朝（例：朝 7:00）」に設定：</strong> サーバーが空いていて 503 が起きにくい早朝に1日1回だけ自動実行します（Azure のタイマー設定は世界標準時 UTC のため、<code>0 0 22 * * *</code> と書くと日本時間の朝7時になります）。</li>
+      <li><strong>データ取得とAI判定を分離（Blob Storage へ中間保存）：</strong> 外部サイトやAPIから集めた生データは、AIに渡す前に <strong>Azure Blob Storage</strong> へCSV保存しておきます。こうしておけば、万が一 Gemini が混雑でスキップされても集めたデータ自体は消えず、後からAI部分だけやり直せます。</li>
+    </ul>
+
+    <h2 id="fallback">4. 対策③：待機リトライ＋複数モデル自動切替（フォールバック）を入れる</h2>
+    <p>メインのモデルが混雑（503）や一時制限（429）を返したときに、1回の失敗でプログラム全体を落とすのではなく、<strong>待機時間を少しずつ延ばしながら（指数バックオフ）軽量モデルへ自動切替する関数</strong>を入れておくと完走率が大きく上がります。</p>
+
+    <pre><code>import time
+import logging
+from google import genai
+from google.genai import types
+
+def call_gemini_with_fallback(client: genai.Client, prompt: str) -> str | None:
+    # 試行する（モデル名, 失敗したときの待機秒数）の順番リスト
+    plan = [
+        ("gemini-2.5-flash", 5),
+        ("gemini-2.5-flash-lite", 10),
+        ("gemini-2.5-flash", 20),
+    ]
+
+    for attempt, (model_name, wait_sec) in enumerate(plan, 1):
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(temperature=0.2),
+            )
+            return response.text
+        except Exception as e:
+            err_msg = str(e)
+            logging.warning(f"Gemini試行 {attempt}/{len(plan)} ({model_name}) 失敗: {err_msg[:120]}")
+
+            # 404（モデル非対応）は待っても回復しないので即次のモデルへ
+            if "404" in err_msg:
+                continue
+
+            if attempt < len(plan):
+                time.sleep(wait_sec)
+
+    return None</code></pre>
+
+    <div class="note-box">
+      <strong>Azure Functions のタイムアウト時間に注意</strong><br>
+      ブラウザから手動テスト用のURL（HTTPトリガー）を叩く場合、処理が約230秒を超えると <code>504 Gateway Timeout</code> になります。リトライの合計待機時間は <strong>30〜60秒以内</strong> に収めておくのが安全です。
+    </div>
+
+    <h2 id="mock">5. 対策④：レイアウト調整中のテストではAI呼び出しをスキップする</h2>
+    <p>開発中に 429 を踏み抜く一番の原因は、「通知メールの文面やCSV保存の見た目を直したいだけなのに、毎回 Gemini API まで通してテストしてしまうこと」です。</p>
+    <p>環境変数に <code>SKIP_GEMINI=true</code> のようなスイッチを1つ用意し、レイアウト調整中はダミーのJSON文字列（モック）を返すようにしておくと、大切な無料枠を本番の動作確認だけに温存できます。</p>
+
+    <h2>まとめ</h2>
+    <ul>
+      <li><code>429</code> は自分の回数オーバー、<code>503</code> はGoogle側のサーバー混雑</li>
+      <li>1件ずつループで投げず、<strong>リスト一括判定</strong>にしてAPI回数を激減させる</li>
+      <li>定期実行は混雑する夜を避け、<strong>日本時間の早朝</strong>に1日1回動かす</li>
+      <li>生データは先に <strong>Blob Storage</strong> へ保存し、AI部分だけ失敗しても全体が止まらない構成にする</li>
+    </ul>
+
+    <p>無料枠には上限があるからこそ、「どうすれば1回のリクエストで賢く処理できるか」を工夫する設計力が身につきます。同じエラーで止まっている方の参考になれば幸いです。</p>
+
+    <div class="disclaimer">
+      ※本記事は2026年12月時点の個人開発での検証記録です。Gemini API の無料枠のレート制限値・リセット時刻・利用可能なモデル名は変更される場合がありますので、最新仕様は Google AI Studio の公式ドキュメントをご確認ください。
+    </div>
+  </article>
+
+  <footer>
+    &copy; 2026 FreeCloudNote — Hosted on Azure Static Web Apps (Free) | <a href="/privacy.html" style="color: inherit;">プライバシーポリシー・免責事項</a> | <a href="https://docs.google.com/forms/d/e/1FAIpQLSfYIn7Ov0vkzz-fT6utMdoxbFi4cHbXHpj00FyrCpbPrV1JTw/viewform?usp=header" target="_blank" rel="noopener noreferrer" style="color: inherit;">お問い合わせ</a>
+  </footer>
+</body>
+</html>
