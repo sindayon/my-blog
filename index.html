@@ -28,8 +28,16 @@
   </header>
 
   <main class="container">
+    <!-- ▼ ブログ上部のバナー画像（2枚目の画像） -->
+    <div style="margin-bottom: 24px;">
+      <img src="/images/header-banner.jpg" alt="FreeCloudNote バナー" style="width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid #e2e8f0;">
+    </div>
+
     <section class="profile">
-      <div class="avatar">FC</div>
+      <!-- ▼ 「FC」を既存の青い雲アイコンに変更 -->
+      <div class="avatar" style="overflow: hidden; padding: 0; background: none;">
+        <img src="/my-blog_favicon.svg" alt="FreeCloudNote アイコン" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+      </div>
       <div>
         <h1>FreeCloudNote</h1>
         <p>Azure学割・無料クラウド枠とPython・Gemini APIを使い倒し、0円ブログ運営や日本株の自動分析ボット、ブラウザゲームなどを作る実験ノートです。</p>
@@ -40,10 +48,10 @@
       <div class="section-label">Latest Posts</div>
       <div class="post-list">
         <article class="post-card">
-        <p class="post-date">2026-12-15 ・ Azure Functions・Gemini API</p>
-        <h3><a href="/posts/2026-12-15-gemini-api-429-503-azure-functions.html">【実体験】無料枠のGemini API × Azure Functionsでぶつかった「429制限・503混雑」の対策メモ</a></h3>
-        <p class="post-summary">429制限と503混雑の違いから、1件ずつ投げないリスト一括判定・早朝タイマー実行・モデル自動切替の実装まで、無料枠のまま安定稼働させる実践メモをまとめました。</p>
-       </article>
+          <p class="post-date">2026-12-15 ・ Azure Functions・Gemini API</p>
+          <h3><a href="/posts/2026-12-15-gemini-api-429-503-azure-functions.html">【実体験】無料枠のGemini API × Azure Functionsでぶつかった「429制限・503混雑」の対策メモ</a></h3>
+          <p class="post-summary">429制限と503混雑の違いから、1件ずつ投げないリスト一括判定・早朝タイマー実行・モデル自動切替の実装まで、無料枠のまま安定稼働させる実践メモをまとめました。</p>
+        </article>
 
         <article class="post-card">
           <p class="post-date">2026-12-11 ・ 個人開発・ブラウザゲーム</p>
@@ -52,10 +60,10 @@
         </article>
 
         <article class="post-card">
-        <p class="post-date">2026-12-11 ・ AI活用・Excel VBA</p>
-        <h3><a href="/posts/2026-12-11-accounting-automation-gemini.html">属人化した2日の経理作業をExcel VBA×Geminiで半日＆ミスゼロに！PC・サーバー負荷を下げる軽量化の実体験</a></h3>
-        <p class="post-summary">バラバラだった経理入力を1枚のExcelマスター表に集約し、請求書・財務報告・売上報告への転記をVBAで一括自動化。PCスペックや共有サーバーの負荷を見据えた実機検証と軽量化の逆提案で2日の作業を半日・ミスゼロにした実体験をまとめました。</p>
-      </article>
+          <p class="post-date">2026-12-11 ・ AI活用・Excel VBA</p>
+          <h3><a href="/posts/2026-12-11-accounting-automation-gemini.html">属人化した2日の経理作業をExcel VBA×Geminiで半日＆ミスゼロに！PC・サーバー負荷を下げる軽量化の実体験</a></h3>
+          <p class="post-summary">バラバラだった経理入力を1枚のExcelマスター表に集約し、請求書・財務報告・売上報告への転記をVBAで一括自動化。PCスペックや共有サーバーの負荷を見据えた実機検証と軽量化の逆提案で2日の作業を半日・ミスゼロにした実体験をまとめました。</p>
+        </article>
 
         <article class="post-card">
           <p class="post-date">2026-12-08 ・ ミニゲーム・JavaScript</p>
@@ -110,7 +118,6 @@
           <h3><a href="/posts/2026-12-03-stock-screening-overview.html">維持費ほぼ0円！Azure Functions × Geminiで日本株の自動スクリーニング基盤を作った話</a></h3>
           <p class="post-summary">一次情報とAIを組み合わせて、毎週自動でクオリティ・バリュー株を抽出してレポートを届ける仕組みの全体像を紹介します。</p>
         </article>
-
       </div>
     </section>
   </main>
